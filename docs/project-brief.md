@@ -22,79 +22,79 @@ This version does not include payments, email notifications, email verification,
 
 ## Acceptance criteria
 
-### AC-01 — View slots
+### AC-01: View slots
 
 **Given** the booking page is open  
 **When** a customer selects a date  
 **Then** the page shows that date's slots with their start times, availability, and time zone.
 
-### AC-02 — Create an account
+### AC-02: Create an account
 
 **Given** the customer is not signed in  
 **When** they register with a name, an unused valid email address, and a password  
 **Then** the account is created and the customer can sign in with those credentials.
 
-### AC-03 — Reject invalid registration
+### AC-03: Reject invalid registration
 
 **Given** the customer is on the registration page  
 **When** they submit missing details, an invalid email address, or an email address already used by another account  
 **Then** the page explains the problem and no new account is created.
 
-### AC-04 — Sign in
+### AC-04: Sign in
 
 **Given** a registered customer is signed out  
 **When** they submit the correct email address and password  
 **Then** they are signed in and can open My Bookings.
 
-### AC-05 — Reject incorrect credentials
+### AC-05: Reject incorrect credentials
 
 **Given** the customer is signed out  
 **When** they submit an incorrect email address or password  
 **Then** sign-in fails and private booking information remains inaccessible.
 
-### AC-06 — Sign out
+### AC-06: Sign out
 
 **Given** a customer is signed in  
 **When** they sign out  
 **Then** their authenticated session ends and My Bookings requires sign-in again.
 
-### AC-07 — Book an available slot
+### AC-07: Book an available slot
 
 **Given** a signed-in customer selects an available slot  
 **When** they submit a booking request  
 **Then** the page confirms the selected date and time, the booking appears in their My Bookings list, and the slot becomes unavailable.
 
-### AC-08 — Prevent double booking
+### AC-08: Prevent double booking
 
 **Given** two signed-in customers have seen the same available slot  
 **When** both attempt to book it  
 **Then** only one request succeeds; the other receives a conflict message, no second booking is saved, and the successful booking remains active.
 
-### AC-09 — View owned bookings
+### AC-09: View owned bookings
 
 **Given** a signed-in customer has an active booking  
 **When** they open My Bookings  
 **Then** their booking is listed with its date, start time, and status, and bookings owned by other accounts are not listed.
 
-### AC-10 — Enforce booking ownership
+### AC-10: Enforce booking ownership
 
 **Given** a signed-in customer does not own a booking  
 **When** they request that booking's details or cancellation through the API  
 **Then** access is denied and the booking remains unchanged.
 
-### AC-11 — Cancel before the cutoff
+### AC-11: Cancel before the cutoff
 
 **Given** a signed-in customer owns an appointment starting more than 24 hours from now  
 **When** they confirm cancellation from My Bookings  
 **Then** the booking is cancelled, a confirmation appears, and the slot becomes available again.
 
-### AC-12 — Explain a blocked cancellation
+### AC-12: Explain a blocked cancellation
 
 **Given** a signed-in customer owns an appointment starting in 24 hours or less  
 **When** they view it in My Bookings  
 **Then** the cancel control is disabled and the page explains the cutoff.
 
-### AC-13 — Enforce the cutoff on the server
+### AC-13: Enforce the cutoff on the server
 
 **Given** a signed-in customer owns an active appointment starting in 24 hours or less  
 **When** their cancellation request reaches the API  
