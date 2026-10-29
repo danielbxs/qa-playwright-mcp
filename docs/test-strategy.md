@@ -16,8 +16,8 @@ The tests cover the booking rules and the main customer path. API tests check ru
 | Requirement | Test type | Test data | Expected result |
 | --- | --- | --- | --- |
 | AC-01: View slots | UI | A date with both free and booked slots. | The selected date shows the correct start times, availability, and time zone. |
-| AC-02: Create an account | UI | An unused email address, name, and valid password. | Registration through the UI succeeds. The new credentials also work through the login API, proving the account was saved. |
-| AC-03: Reject invalid registration | UI | Missing fields, an invalid email address, and an email address already in use. | Each attempt shows a relevant error. Rejected new credentials cannot sign in; the existing account still accepts its original password and rejects the attempted new one. |
+| AC-02: Create an account | UI | An unused email address, name, and an 8-character password. | Registration through the UI succeeds. The new credentials also work through the login API, proving the account was saved. |
+| AC-03: Reject invalid registration | UI | Missing fields, an invalid email address, passwords of 7 and 129 characters, and an email address already in use. | Each attempt shows a relevant error. Rejected new credentials cannot sign in; the existing account still accepts its original password and rejects the attempted new one. |
 | AC-04: Sign in | UI | A registered account with the correct password. | Sign-in succeeds and My Bookings opens. |
 | AC-05: Reject incorrect credentials | UI | A registered email with a wrong password, and an unknown email. | Sign-in fails in both cases and My Bookings remains inaccessible. |
 | AC-06: Sign out | UI | A signed-in account. | The Sign out control works. My Bookings requires sign-in again, and the old session cannot retrieve bookings through the API. |
