@@ -12,6 +12,8 @@ The API identifies a signed-in customer from their session. Booking requests do 
 | View slots | `GET /slots?date=YYYY-MM-DD` | No | A date in `YYYY-MM-DD` format. |
 | Book a slot | `POST /bookings` | Yes | Slot ID in the request body. The server gets the customer from the session and the time from the slot. |
 | View My Bookings | `GET /bookings` | Yes | None. The session identifies the customer. |
+| View one booking | `GET /bookings/{id}` | Yes | Booking ID in the path. The server checks that the booking belongs to the signed-in customer. |
+| Cancel a booking | `POST /bookings/{id}/cancel` | Yes | Booking ID in the path. No request body. The server checks ownership and the cancellation cutoff. |
 
 ## Responses
 
@@ -23,6 +25,10 @@ The API identifies a signed-in customer from their session. Booking requests do 
 | View slots | **200:** Date, time zone, and slots with ID, start time, and availability. A valid date with no slots returns an empty list. | **400:** Date is missing or invalid. |
 | Book a slot | **201:** New booking ID, slot ID, and `active` status. | **401:** Not signed in. **409:** Slot already has an active booking; no second booking is created. |
 | View My Bookings | **200:** Only that customer's bookings, with booking ID, slot ID, start time, and status. An account with no bookings receives an empty list. | **401:** Not signed in. |
+| View one booking | **200:** The customer's booking, with booking ID, slot ID, start time, and status. | **401:** Not signed in. **404:** Booking does not exist or belongs to another customer. |
+| Cancel a booking | **200:** Booking ID, slot ID, and `cancelled` status. The slot becomes available again. | **401:** Not signed in. **404:** Booking does not exist or belongs to another customer. **409:** Booking is already cancelled, or its start time is exactly 24 hours away or less. No booking or slot state changes. |
 
 `GET /bookings` does not accept an account ID, so a customer cannot select another account's list through this endpoint.
+
+For both endpoints with a booking ID, a missing booking and another customer's booking return the same `404` response. The API does not reveal whether another customer's booking exists.
 
