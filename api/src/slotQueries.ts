@@ -7,7 +7,11 @@ export function listSlotsForDate(date: string) {
   const start = new TZDate(year, month - 1, day, "UTC");
   const end = addDays(start, 1);
   const statement = db.prepare(
-    "SELECT id, starts_at_utc FROM slots WHERE starts_at_utc >= ? AND starts_at_utc < ? ORDER BY starts_at_utc",
+    "SELECT slots.id, slots.starts_at_utc, " +
+      "NOT EXISTS (SELECT 1 FROM bookings WHERE bookings.slot_id = slots.id " +
+      "AND bookings.status = 'active') AS available " +
+      "FROM slots WHERE slots.starts_at_utc >= ? AND slots.starts_at_utc < ? " +
+      "ORDER BY slots.starts_at_utc",
   );
   const rows = statement.all(
     new Date(start.getTime()).toISOString(),

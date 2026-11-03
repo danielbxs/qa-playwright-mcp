@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { getSlots, type SlotsResponse } from "./api";
+import { bookSlot, getSlots, type Slot, type SlotsResponse } from "./api";
 import { AuthPanel } from "./AuthPanel";
 import { getCurrentAccount, type Account } from "./authApi";
+import { ApiError } from "./http";
 import "./App.css";
 
 type LoadState = "loading" | "ready" | "error";
 type AuthStatus = "checking" | "ready" | "error";
+type BookingNotice = { kind: "success" | "error"; text: string };
 
 function tomorrowUtc(): string {
   const date = new Date();
@@ -27,6 +29,9 @@ function App() {
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [account, setAccount] = useState<Account | null>(null);
   const [authStatus, setAuthStatus] = useState<AuthStatus>("checking");
+  const [bookingSlotId, setBookingSlotId] = useState<number | null>(null);
+  const [bookingNotice, setBookingNotice] = useState<BookingNotice | null>(null);
+  const [slotsRefresh, setSlotsRefresh] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -66,7 +71,45 @@ function App() {
       });
 
     return () => controller.abort();
-  }, [selectedDate]);
+  }, [selectedDate, slotsRefresh]);
+
+  async function handleBook(slot: Slot) {
+    if (!data) return;
+
+    setBookingSlotId(slot.id);
+    setBookingNotice(null);
+
+    try {
+      await bookSlot(slot.id);
+      setBookingNotice({
+        kind: "success",
+        text:
+          "Appointment booked for " +
+          formatTime(slot.startsAtUtc, data.timeZone) +
+          " on " +
+          selectedDate +
+          ".",
+      });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        setAccount(null);
+        setBookingNotice({
+          kind: "error",
+          text: "Your session has ended. Sign in again to book.",
+        });
+      } else {
+        setBookingNotice({
+          kind: "error",
+          text: error instanceof Error ? error.message : "The booking could not be completed.",
+        });
+      }
+    } finally {
+      setBookingSlotId(null);
+      setData(null);
+      setLoadState("loading");
+      setSlotsRefresh((count) => count + 1);
+    }
+  }
 
   return (
     <div className="app-shell">
@@ -102,13 +145,24 @@ function App() {
               id="appointment-date"
               type="date"
               value={selectedDate}
+              disabled={bookingSlotId !== null}
               onChange={(event) => {
                 setSelectedDate(event.target.value);
                 setData(null);
+                setBookingNotice(null);
                 setLoadState(event.target.value ? "loading" : "ready");
               }}
             />
           </div>
+
+          {bookingNotice && (
+            <p
+              className={"booking-notice " + bookingNotice.kind}
+              role={bookingNotice.kind === "error" ? "alert" : "status"}
+            >
+              {bookingNotice.text}
+            </p>
+          )}
 
           <div className="slot-results" aria-live="polite">
             {loadState === "loading" && (
@@ -127,24 +181,39 @@ function App() {
               <p className="state-message">No appointments are listed for this date.</p>
             )}
             {loadState === "ready" && data && data.slots.length > 0 && (
-              <ul className="slot-list">
-                {data.slots.map((slot) => (
-                  <li className="slot-card" key={slot.id}>
-                    <span className="slot-time">
-                      {formatTime(slot.startsAtUtc, data.timeZone)}
-                    </span>
-                    <span
-                      className={
-                        slot.available
-                          ? "slot-status available"
-                          : "slot-status unavailable"
-                      }
-                    >
-                      {slot.available ? "Available" : "Booked"}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <>
+                {!account && <p className="signin-hint">Sign in below to book a time.</p>}
+                <ul className="slot-list">
+                  {data.slots.map((slot) => (
+                    <li className="slot-card" key={slot.id}>
+                      <span className="slot-time">
+                        {formatTime(slot.startsAtUtc, data.timeZone)}
+                      </span>
+                      <div className="slot-actions">
+                        <span
+                          className={
+                            slot.available
+                              ? "slot-status available"
+                              : "slot-status unavailable"
+                          }
+                        >
+                          {slot.available ? "Available" : "Booked"}
+                        </span>
+                        {slot.available && account && (
+                          <button
+                            className="book-button"
+                            type="button"
+                            disabled={bookingSlotId !== null}
+                            onClick={() => void handleBook(slot)}
+                          >
+                            {bookingSlotId === slot.id ? "Booking..." : "Book"}
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
           </div>
         </section>

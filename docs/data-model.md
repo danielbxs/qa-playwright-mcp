@@ -22,7 +22,7 @@ The app stores accounts, sessions, appointment slots, and bookings. Each booking
 
 ## Server Checks
 
-Before creating a booking, the server checks that the customer is signed in, the slot is in the future, and the slot is available. The database's one-active-booking rule remains the final guard if two requests arrive together.
+Before creating a booking, the server checks that the customer is signed in and the slot is in the future. The database's one-active-booking rule decides availability when two requests arrive together.
 
 Before cancelling, the server checks that the signed-in account owns the booking, the booking is active, and the appointment starts more than 24 hours from the current server time. A rejected cancellation leaves the booking unchanged.
 

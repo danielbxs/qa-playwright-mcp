@@ -1,5 +1,6 @@
 import express from "express";
 import { authenticateAccount, createAccount } from "./accounts.js";
+import { createBooking } from "./bookings.js";
 import {
   createSession,
   endSession,
@@ -130,6 +131,43 @@ app.get("/auth/me", (req, res) => {
   res.status(200).json({ account });
 });
 
+app.post("/bookings", (req, res) => {
+  const token = getSessionToken(req.headers.cookie);
+  const account = token ? getSessionAccount(token) : null;
+  if (account === null) {
+    res.status(401).json({ error: "Sign in to book an appointment." });
+    return;
+  }
+
+  const body: unknown = req.body;
+  const slotId =
+    typeof body === "object" && body !== null && !Array.isArray(body)
+      ? (body as Record<string, unknown>).slotId
+      : undefined;
+
+  if (typeof slotId !== "number" || !Number.isSafeInteger(slotId) || slotId <= 0) {
+    res.status(400).json({ error: "A valid slot ID is required." });
+    return;
+  }
+
+  const result = createBooking(account.id, slotId);
+
+  if (result.kind === "missing") {
+    res.status(404).json({ error: "Slot not found." });
+    return;
+  }
+  if (result.kind === "past") {
+    res.status(409).json({ error: "This appointment time has passed." });
+    return;
+  }
+  if (result.kind === "taken") {
+    res.status(409).json({ error: "This slot has already been booked." });
+    return;
+  }
+
+  res.status(201).json(result.booking);
+});
+
 app.get("/slots", (req, res) => {
   const date = req.query.date;
 
@@ -156,7 +194,7 @@ app.get("/slots", (req, res) => {
   const slots = listSlotsForDate(date).map((row) => ({
     id: Number(row.id),
     startsAtUtc: String(row.starts_at_utc),
-    available: true,
+    available: Boolean(row.available),
   }));
 
   res.status(200).json({ date, timeZone: "UTC", slots });

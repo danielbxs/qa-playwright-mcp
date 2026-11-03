@@ -1,3 +1,5 @@
+import { readJson } from "./http";
+
 export type Slot = {
   id: number
   startsAtUtc: string
@@ -10,12 +12,23 @@ export type SlotsResponse = {
   slots: Slot[]
 }
 
+export type Booking = {
+  id: number;
+  slotId: number;
+  status: "active";
+};
+
 export async function getSlots(date: string, signal: AbortSignal): Promise<SlotsResponse> {
   const response = await fetch('/api/slots?date=' + encodeURIComponent(date), { signal })
+  return readJson<SlotsResponse>(response)
+}
 
-  if (!response.ok) {
-    throw new Error('Slot request failed with status ' + response.status)
-  }
-
-  return response.json() as Promise<SlotsResponse>
+export async function bookSlot(slotId: number): Promise<Booking> {
+  const response = await fetch("/api/bookings", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ slotId }),
+  });
+  return readJson<Booking>(response);
 }

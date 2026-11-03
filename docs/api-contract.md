@@ -25,7 +25,7 @@ The API identifies a signed-in customer from their session. Booking requests do 
 | Sign out | **200:** Session is invalidated. The old cookie can no longer access protected endpoints. | **401:** No valid session. |
 | View current account | **200:** The signed-in account's ID, name, and email address. | **401:** No valid session. |
 | View slots | **200:** Date, time zone, and slots with ID, start time, and availability. A valid date with no slots returns an empty list. | **400:** Date is missing or invalid. |
-| Book a slot | **201:** New booking ID, slot ID, and `active` status. | **401:** Not signed in. **409:** Slot already has an active booking; no second booking is created. |
+| Book a slot | **201:** New booking ID, slot ID, and `active` status. | **400:** Slot ID is missing or invalid. **401:** Not signed in. **404:** Slot does not exist. **409:** Slot is already booked or its start time has passed; no booking is created. |
 | View My Bookings | **200:** Only that customer's bookings, with booking ID, slot ID, start time, and status. An account with no bookings receives an empty list. | **401:** Not signed in. |
 | View one booking | **200:** The customer's booking, with booking ID, slot ID, start time, and status. | **401:** Not signed in. **404:** Booking does not exist or belongs to another customer. |
 | Cancel a booking | **200:** Booking ID, slot ID, and `cancelled` status. The slot becomes available again. | **401:** Not signed in. **404:** Booking does not exist or belongs to another customer. **409:** Booking is already cancelled, or its start time is exactly 24 hours away or less. No booking or slot state changes. |

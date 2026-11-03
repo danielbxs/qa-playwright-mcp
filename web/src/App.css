@@ -136,6 +136,27 @@ h1 {
   min-height: 100px;
 }
 
+.booking-notice {
+  border-radius: 8px;
+  margin: 1.5rem 0 0;
+  padding: 0.9rem 1rem;
+}
+
+.booking-notice.success {
+  background: #edf5f3;
+  color: #1b675d;
+}
+
+.booking-notice.error {
+  background: #fff1ee;
+  color: #9a3b29;
+}
+
+.signin-hint {
+  color: #536a76;
+  margin: 0 0 1rem;
+}
+
 .state-message {
   background: #f5f8f9;
   border-radius: 10px;
@@ -152,7 +173,7 @@ h1 {
 .slot-list {
   display: grid;
   gap: 0.75rem;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   list-style: none;
   margin: 0;
   padding: 0;
@@ -164,8 +185,38 @@ h1 {
   border-radius: 10px;
   display: flex;
   justify-content: space-between;
+  gap: 1rem;
   min-height: 66px;
   padding: 0.8rem 1rem;
+}
+
+.slot-actions {
+  align-items: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.book-button {
+  background: #1b786b;
+  border: 1px solid #1b786b;
+  border-radius: 7px;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.4rem 0.75rem;
+}
+
+.book-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.book-button:focus-visible {
+  outline: 3px solid #8fd3c5;
+  outline-offset: 2px;
 }
 
 .slot-time {

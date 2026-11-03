@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { ApiError, registerAccount, signIn, signOut, type Account } from "./authApi";
+import { registerAccount, signIn, signOut, type Account } from "./authApi";
+import { ApiError } from "./http";
 
 type AuthStatus = "checking" | "ready" | "error";
 type Mode = "signin" | "register";
