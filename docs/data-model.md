@@ -1,18 +1,20 @@
 # Booking Data Model
 
-The app stores accounts, appointment slots, and bookings. Each booking connects one account to one slot. The provider has one appointment type, so a separate service table is not needed for this version.
+The app stores accounts, sessions, appointment slots, and bookings. Each booking connects one account to one slot. The provider has one appointment type, so a separate service table is not needed for this version.
 
-| Table      | Fields                                                                | Purpose                                                                    |
-| ---------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `accounts` | `id`, `name`, `email`, `password_hash`, `created_at`                  | Stores customer identity and sign-in details.                              |
-| `slots`    | `id`, `starts_at_utc`                                                 | Stores a bookable appointment start time. Every slot lasts 30 minutes.     |
+| Table | Fields | Purpose |
+| --- | --- | --- |
+| `accounts` | `id`, `name`, `email`, `password_hash`, `created_at` | Stores customer identity and sign-in details. |
+| `sessions` | `token_hash`, `account_id`, `created_at`, `expires_at` | Stores sign-ins. The browser holds the token; the database stores its hash. |
+| `slots` | `id`, `starts_at_utc` | Stores a bookable appointment start time. Every slot lasts 30 minutes. |
 | `bookings` | `id`, `account_id`, `slot_id`, `status`, `created_at`, `cancelled_at` | Records who booked a slot and whether that booking is active or cancelled. |
 
-`account_id` refers to `accounts.id`. `slot_id` refers to `slots.id`. One account can have many bookings. One slot can have several bookings over time, but no more than one can be active at once. Each booking belongs to exactly one account and one slot.
+`account_id` refers to `accounts.id`. `slot_id` refers to `slots.id`. One account can have many bookings and sessions. One slot can have several bookings over time, but no more than one can be active at once. Each booking belongs to exactly one account and one slot.
 
 ## Data Rules
 
-- Each table has a unique `id`. Account email addresses are unique.
+- Accounts, slots, and bookings each have a unique `id`. Account email addresses are unique.
+- Sessions use a unique token hash and expire after seven days. Signing out removes only the current session.
 - A booking must refer to an existing account and slot.
 - Booking status is either `active` or `cancelled`.
 - The database prevents more than one active booking for the same slot. This protects against two booking requests arriving together.

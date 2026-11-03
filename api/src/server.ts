@@ -1,10 +1,24 @@
 import express from "express";
-import { createAccount } from "./accounts.js";
+import { authenticateAccount, createAccount } from "./accounts.js";
+import {
+  createSession,
+  endSession,
+  getSessionToken,
+  SESSION_COOKIE,
+  SESSION_LIFETIME_MS,
+} from "./sessions.js";
 import { listSlotsForDate } from "./slotQueries.js";
 const app = express();
 const PORT = 3000;
 
 app.use(express.json());
+
+const sessionCookieOptions = {
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
+};
 
 app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });
@@ -52,6 +66,55 @@ app.post("/auth/register", async (req, res) => {
   }
 
   res.status(201).json(account);
+});
+
+app.post("/auth/signin", async (req, res) => {
+  const body: unknown = req.body;
+
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    res.status(400).json({ error: "Email and password are required." });
+    return;
+  }
+
+  const fields = body as Record<string, unknown>;
+  const { email, password } = fields;
+
+  if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email.trim())) {
+    res.status(400).json({ error: "Enter a valid email address." });
+    return;
+  }
+
+  if (typeof password !== "string" || password === "") {
+    res.status(400).json({ error: "Password is required." });
+    return;
+  }
+
+  const account = await authenticateAccount(email.trim().toLowerCase(), password);
+
+  if (account === null) {
+    res.status(401).json({ error: "Incorrect email or password." });
+    return;
+  }
+
+  const token = createSession(account.id);
+  res.cookie(SESSION_COOKIE, token, {
+    ...sessionCookieOptions,
+    maxAge: SESSION_LIFETIME_MS,
+  });
+  res.status(200).json({ account });
+});
+
+app.post("/auth/signout", (req, res) => {
+  const token = getSessionToken(req.headers.cookie);
+
+  if (!token || !endSession(token)) {
+    res.clearCookie(SESSION_COOKIE, sessionCookieOptions);
+    res.status(401).json({ error: "No valid session." });
+    return;
+  }
+
+  res.clearCookie(SESSION_COOKIE, sessionCookieOptions);
+  res.status(200).json({ message: "Signed out." });
 });
 
 app.get("/slots", (req, res) => {
