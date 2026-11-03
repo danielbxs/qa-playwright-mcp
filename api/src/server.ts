@@ -1,6 +1,11 @@
 import express from "express";
 import { authenticateAccount, createAccount } from "./accounts.js";
-import { createBooking, getAccountBooking, listAccountBookings } from "./bookings.js";
+import {
+  cancelBooking,
+  createBooking,
+  getAccountBooking,
+  listAccountBookings,
+} from "./bookings.js";
 import {
   createSession,
   endSession,
@@ -200,6 +205,37 @@ app.get("/bookings/:id", (req, res) => {
   }
 
   res.status(200).json(booking);
+});
+
+app.post("/bookings/:id/cancel", (req, res) => {
+  const token = getSessionToken(req.headers.cookie);
+  const account = token ? getSessionAccount(token) : null;
+  if (account === null) {
+    res.status(401).json({ error: "Sign in to cancel a booking." });
+    return;
+  }
+
+  const bookingId = Number(req.params.id);
+  if (!Number.isSafeInteger(bookingId) || bookingId <= 0) {
+    res.status(404).json({ error: "Booking not found." });
+    return;
+  }
+
+  const result = cancelBooking(account.id, bookingId);
+  if (result.kind === "missing") {
+    res.status(404).json({ error: "Booking not found." });
+    return;
+  }
+  if (result.kind === "alreadyCancelled") {
+    res.status(409).json({ error: "This booking has already been cancelled." });
+    return;
+  }
+  if (result.kind === "tooLate") {
+    res.status(409).json({ error: "Bookings require more than 24 hours' cancellation notice." });
+    return;
+  }
+
+  res.status(200).json(result.booking);
 });
 
 app.get("/slots", (req, res) => {

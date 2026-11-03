@@ -33,6 +33,7 @@ function App() {
   const [bookingSlotId, setBookingSlotId] = useState<number | null>(null);
   const [bookingNotice, setBookingNotice] = useState<BookingNotice | null>(null);
   const [slotsRefresh, setSlotsRefresh] = useState(0);
+  const [bookingsRefresh, setBookingsRefresh] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -82,6 +83,7 @@ function App() {
 
     try {
       await bookSlot(slot.id);
+      setBookingsRefresh((count) => count + 1);
       setBookingNotice({
         kind: "success",
         text:
@@ -220,7 +222,12 @@ function App() {
           </div>
         </section>
 
-        {account && <MyBookings key={`${account.id}:${slotsRefresh}`} />}
+        {account && (
+          <MyBookings
+            key={`${account.id}:${bookingsRefresh}`}
+            onCancelled={() => setSlotsRefresh((count) => count + 1)}
+          />
+        )}
         <AuthPanel account={account} status={authStatus} onAccountChange={setAccount} />
       </main>
     </div>

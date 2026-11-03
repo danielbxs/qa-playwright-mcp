@@ -305,6 +305,30 @@ h1 {
   color: #7b8790;
 }
 
+.cancel-action {
+  justify-items: start;
+}
+
+.cancel-action > .secondary-button:disabled {
+  cursor: not-allowed;
+}
+
+.cancel-action > span,
+.cancel-confirmation span {
+  color: #657680;
+  font-size: 0.85rem;
+}
+
+.cancel-confirmation {
+  background: #f5f8f9;
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+.cancel-confirmation button {
+  width: 100%;
+}
+
 .auth-modes {
   border-bottom: 1px solid #dce5e8;
   display: flex;
@@ -437,6 +461,11 @@ h1 {
   }
 
   .panel-heading {
+    flex-direction: column;
+  }
+
+  .my-booking-card {
+    align-items: flex-start;
     flex-direction: column;
   }
 }

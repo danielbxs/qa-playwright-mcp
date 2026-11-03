@@ -23,7 +23,16 @@ export type BookingDetails = {
   slotId: number;
   startsAtUtc: string;
   status: "active" | "cancelled";
+  canCancel: boolean;
 };
+
+export async function cancelBooking(bookingId: number): Promise<BookingDetails> {
+  const response = await fetch(`/api/bookings/${bookingId}/cancel`, {
+    method: "POST",
+    credentials: "same-origin",
+  });
+  return readJson<BookingDetails>(response);
+}
 
 export async function getMyBookings(signal: AbortSignal): Promise<BookingDetails[]> {
   const response = await fetch("/api/bookings", {

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { getMyBookings, type BookingDetails } from "./api";
+import { cancelBooking, getMyBookings, type BookingDetails } from "./api";
 
 type LoadState = "loading" | "ready" | "error";
+type Notice = { kind: "success" | "error"; text: string };
 
 function formatAppointment(startsAtUtc: string): string {
   return new Intl.DateTimeFormat("en-US", {
@@ -15,9 +16,36 @@ function formatAppointment(startsAtUtc: string): string {
   }).format(new Date(startsAtUtc));
 }
 
-export function MyBookings() {
+type Props = { onCancelled: () => void };
+
+export function MyBookings({ onCancelled }: Props) {
   const [bookings, setBookings] = useState<BookingDetails[]>([]);
   const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [cancellingId, setCancellingId] = useState<number | null>(null);
+  const [confirmingId, setConfirmingId] = useState<number | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+
+  async function handleCancel(bookingId: number) {
+    setCancellingId(bookingId);
+    setNotice(null);
+
+    try {
+      const cancelled = await cancelBooking(bookingId);
+      setBookings((current) =>
+        current.map((booking) => (booking.id === bookingId ? cancelled : booking)),
+      );
+      setNotice({ kind: "success", text: "Your booking has been cancelled." });
+      onCancelled();
+    } catch (error) {
+      setNotice({
+        kind: "error",
+        text: error instanceof Error ? error.message : "Cancellation could not be completed.",
+      });
+    } finally {
+      setCancellingId(null);
+      setConfirmingId(null);
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -43,6 +71,14 @@ export function MyBookings() {
       aria-labelledby="bookings-heading"
     >
       <h2 id="bookings-heading">My Bookings</h2>
+      {notice && (
+        <p
+          className={`booking-notice ${notice.kind}`}
+          role={notice.kind === "error" ? "alert" : "status"}
+        >
+          {notice.text}
+        </p>
+      )}
       {loadState === "loading" && (
         <p className="state-message">Loading your bookings...</p>
       )}
@@ -65,6 +101,42 @@ export function MyBookings() {
               <span className={`booking-status ${booking.status}`}>
                 {booking.status === "active" ? "Booked" : "Cancelled"}
               </span>
+              {booking.status === "active" && (
+                <div className="cancel-action">
+                  <button
+                    className="secondary-button"
+                    type="button"
+                    disabled={!booking.canCancel || cancellingId !== null}
+                    onClick={() => setConfirmingId(booking.id)}
+                  >
+                    Cancel booking
+                  </button>
+                  {confirmingId === booking.id && (
+                    <div className="cancel-confirmation">
+                      <span>Cancel this booking?</span>
+                      <button
+                        className="primary-button"
+                        type="button"
+                        disabled={cancellingId !== null}
+                        onClick={() => void handleCancel(booking.id)}
+                      >
+                        {cancellingId === booking.id ? "Cancelling..." : "Confirm cancellation"}
+                      </button>
+                      <button
+                        className="secondary-button"
+                        type="button"
+                        disabled={cancellingId !== null}
+                        onClick={() => setConfirmingId(null)}
+                      >
+                        Keep booking
+                      </button>
+                    </div>
+                  )}
+                  {!booking.canCancel && (
+                    <span>Bookings can only be cancelled with more than 24 hours' notice.</span>
+                  )}
+                </div>
+              )}
             </li>
           ))}
         </ul>
