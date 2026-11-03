@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { getSlots, type SlotsResponse } from "./api";
+import { AuthPanel } from "./AuthPanel";
+import { getCurrentAccount, type Account } from "./authApi";
 import "./App.css";
 
 type LoadState = "loading" | "ready" | "error";
+type AuthStatus = "checking" | "ready" | "error";
 
 function tomorrowUtc(): string {
   const date = new Date();
@@ -22,6 +25,27 @@ function App() {
   const [selectedDate, setSelectedDate] = useState(tomorrowUtc);
   const [data, setData] = useState<SlotsResponse | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [account, setAccount] = useState<Account | null>(null);
+  const [authStatus, setAuthStatus] = useState<AuthStatus>("checking");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    getCurrentAccount(controller.signal)
+      .then((currentAccount) => {
+        if (!controller.signal.aborted) {
+          setAccount(currentAccount);
+          setAuthStatus("ready");
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setAuthStatus("error");
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     if (!selectedDate) return;
@@ -48,7 +72,9 @@ function App() {
     <div className="app-shell">
       <header className="site-header">
         <div className="brand">Appointment Booking</div>
-        <span className="header-note">30-minute appointments</span>
+        <a className="account-link" href="#account">
+          {account ? account.name : "Your account"}
+        </a>
       </header>
 
       <main className="page-content">
@@ -122,6 +148,8 @@ function App() {
             )}
           </div>
         </section>
+
+        <AuthPanel account={account} status={authStatus} onAccountChange={setAccount} />
       </main>
     </div>
   );

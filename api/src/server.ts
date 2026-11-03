@@ -3,6 +3,7 @@ import { authenticateAccount, createAccount } from "./accounts.js";
 import {
   createSession,
   endSession,
+  getSessionAccount,
   getSessionToken,
   SESSION_COOKIE,
   SESSION_LIFETIME_MS,
@@ -50,7 +51,7 @@ app.post("/auth/register", async (req, res) => {
     Array.from(password).length < 8 ||
     Array.from(password).length > 128
   ) {
-    res.status(400).json({ error: "Password must be between 8 to 128 characters." });
+    res.status(400).json({ error: "Password must be 8 to 128 characters." });
     return;
   }
 
@@ -115,6 +116,18 @@ app.post("/auth/signout", (req, res) => {
 
   res.clearCookie(SESSION_COOKIE, sessionCookieOptions);
   res.status(200).json({ message: "Signed out." });
+});
+
+app.get("/auth/me", (req, res) => {
+  const token = getSessionToken(req.headers.cookie);
+  const account = token ? getSessionAccount(token) : null;
+
+  if (account === null) {
+    res.status(401).json({ error: "No valid session." });
+    return;
+  }
+
+  res.status(200).json({ account });
 });
 
 app.get("/slots", (req, res) => {

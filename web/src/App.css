@@ -17,9 +17,20 @@
   letter-spacing: -0.02em;
 }
 
-.header-note {
-  color: #657680;
-  font-size: 0.875rem;
+.account-link {
+  color: #1b675d;
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.account-link:hover {
+  text-decoration: underline;
+}
+
+.account-link:focus-visible {
+  outline: 3px solid #8fd3c5;
+  outline-offset: 4px;
 }
 
 .page-content {
@@ -176,13 +187,136 @@ h1 {
   color: #7b8790;
 }
 
+.account-panel {
+  background: #fff;
+  border: 1px solid #dce5e8;
+  border-radius: 16px;
+  margin-top: 1.5rem;
+  padding: 2rem;
+}
+
+.account-panel h2 {
+  color: #183b4e;
+  font-size: 1.35rem;
+  margin: 0 0 1.25rem;
+}
+
+.auth-modes {
+  border-bottom: 1px solid #dce5e8;
+  display: flex;
+  gap: 1.5rem;
+}
+
+.auth-modes button {
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: #536a76;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+  padding: 0.6rem 0;
+}
+
+.auth-modes button[aria-pressed="true"] {
+  border-bottom-color: #1b786b;
+  color: #183b4e;
+}
+
+.auth-modes button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.account-panel button:focus-visible,
+.form-field input:focus-visible {
+  outline: 3px solid #8fd3c5;
+  outline-offset: 2px;
+}
+
+.auth-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  max-width: 400px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.form-field label {
+  color: #304e5e;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.form-field input {
+  border: 1px solid #aebfc7;
+  border-radius: 8px;
+  color: #183b4e;
+  font: inherit;
+  padding: 0.7rem 0.8rem;
+}
+
+.field-hint,
+.account-email {
+  color: #657680;
+  font-size: 0.85rem;
+}
+
+.primary-button,
+.secondary-button {
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.75rem 1rem;
+}
+
+.primary-button {
+  background: #1b786b;
+  border: 1px solid #1b786b;
+  color: #fff;
+}
+
+.secondary-button {
+  background: #fff;
+  border: 1px solid #1b786b;
+  color: #1b675d;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.account-message {
+  border-radius: 8px;
+  color: #536a76;
+  margin: 1rem 0 0;
+  padding: 0.9rem 1rem;
+}
+
+.success-message {
+  background: #edf5f3;
+  color: #1b675d;
+}
+
+.account-details p {
+  margin: 0 0 0.5rem;
+}
+
+.account-details .secondary-button {
+  margin-top: 1rem;
+}
+
 @media (max-width: 620px) {
   .site-header {
     padding: 1rem 1.25rem;
-  }
-
-  .header-note {
-    display: none;
   }
 
   .page-content {
@@ -190,6 +324,10 @@ h1 {
   }
 
   .booking-panel {
+    padding: 1.25rem;
+  }
+
+  .account-panel {
     padding: 1.25rem;
   }
 

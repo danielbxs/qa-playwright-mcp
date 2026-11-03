@@ -10,6 +10,11 @@ const insertSession = db.prepare(
 const findSession = db.prepare(
   "SELECT account_id FROM sessions WHERE token_hash = ? AND expires_at > ?",
 );
+const findSessionAccount = db.prepare(
+  "SELECT accounts.id, accounts.name, accounts.email " +
+    "FROM sessions JOIN accounts ON accounts.id = sessions.account_id " +
+    "WHERE sessions.token_hash = ? AND sessions.expires_at > ?",
+);
 const deleteSession = db.prepare("DELETE FROM sessions WHERE token_hash = ?");
 const deleteExpiredSessions = db.prepare("DELETE FROM sessions WHERE expires_at <= ?");
 
@@ -37,6 +42,17 @@ export function getSessionToken(cookieHeader: string | undefined): string | null
     .find((part) => part.startsWith(SESSION_COOKIE + "="));
 
   return cookie ? cookie.slice(SESSION_COOKIE.length + 1) : null;
+}
+
+export function getSessionAccount(token: string) {
+  const row = findSessionAccount.get(hashToken(token), new Date().toISOString());
+  if (!row) return null;
+
+  return {
+    id: Number(row.id),
+    name: String(row.name),
+    email: String(row.email),
+  };
 }
 
 export function endSession(token: string): boolean {
