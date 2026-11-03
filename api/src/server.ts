@@ -1,6 +1,6 @@
 import express from "express";
 import { authenticateAccount, createAccount } from "./accounts.js";
-import { createBooking } from "./bookings.js";
+import { createBooking, getAccountBooking, listAccountBookings } from "./bookings.js";
 import {
   createSession,
   endSession,
@@ -166,6 +166,40 @@ app.post("/bookings", (req, res) => {
   }
 
   res.status(201).json(result.booking);
+});
+
+app.get("/bookings", (req, res) => {
+  const token = getSessionToken(req.headers.cookie);
+  const account = token ? getSessionAccount(token) : null;
+  if (account === null) {
+    res.status(401).json({ error: "Sign in to view your bookings." });
+    return;
+  }
+
+  res.status(200).json({ bookings: listAccountBookings(account.id) });
+});
+
+app.get("/bookings/:id", (req, res) => {
+  const token = getSessionToken(req.headers.cookie);
+  const account = token ? getSessionAccount(token) : null;
+  if (account === null) {
+    res.status(401).json({ error: "Sign in to view your bookings." });
+    return;
+  }
+
+  const bookingId = Number(req.params.id);
+  if (!Number.isSafeInteger(bookingId) || bookingId <= 0) {
+    res.status(404).json({ error: "Booking not found." });
+    return;
+  }
+
+  const booking = getAccountBooking(account.id, bookingId);
+  if (booking === null) {
+    res.status(404).json({ error: "Booking not found." });
+    return;
+  }
+
+  res.status(200).json(booking);
 });
 
 app.get("/slots", (req, res) => {

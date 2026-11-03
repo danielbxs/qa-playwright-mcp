@@ -17,18 +17,24 @@
   letter-spacing: -0.02em;
 }
 
-.account-link {
+.header-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.header-links a {
   color: #1b675d;
   font-size: 0.9rem;
   font-weight: 650;
   text-decoration: none;
 }
 
-.account-link:hover {
+.header-links a:hover {
   text-decoration: underline;
 }
 
-.account-link:focus-visible {
+.header-links a:focus-visible {
   outline: 3px solid #8fd3c5;
   outline-offset: 4px;
 }
@@ -238,7 +244,8 @@ h1 {
   color: #7b8790;
 }
 
-.account-panel {
+.account-panel,
+.bookings-panel {
   background: #fff;
   border: 1px solid #dce5e8;
   border-radius: 16px;
@@ -246,10 +253,56 @@ h1 {
   padding: 2rem;
 }
 
-.account-panel h2 {
+.account-panel h2,
+.bookings-panel h2 {
   color: #183b4e;
   font-size: 1.35rem;
   margin: 0 0 1.25rem;
+}
+
+.my-bookings-list {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.my-booking-card {
+  align-items: center;
+  border: 1px solid #dce5e8;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.my-booking-card div {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.my-booking-card strong {
+  color: #183b4e;
+}
+
+.my-booking-card div span {
+  color: #536a76;
+  font-size: 0.9rem;
+}
+
+.booking-status {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.booking-status.active {
+  color: #1b786b;
+}
+
+.booking-status.cancelled {
+  color: #7b8790;
 }
 
 .auth-modes {
@@ -378,7 +431,8 @@ h1 {
     padding: 1.25rem;
   }
 
-  .account-panel {
+  .account-panel,
+  .bookings-panel {
     padding: 1.25rem;
   }
 

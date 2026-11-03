@@ -3,6 +3,7 @@ import { bookSlot, getSlots, type Slot, type SlotsResponse } from "./api";
 import { AuthPanel } from "./AuthPanel";
 import { getCurrentAccount, type Account } from "./authApi";
 import { ApiError } from "./http";
+import { MyBookings } from "./MyBookings";
 import "./App.css";
 
 type LoadState = "loading" | "ready" | "error";
@@ -115,9 +116,10 @@ function App() {
     <div className="app-shell">
       <header className="site-header">
         <div className="brand">Appointment Booking</div>
-        <a className="account-link" href="#account">
-          {account ? account.name : "Your account"}
-        </a>
+        <nav className="header-links" aria-label="Account navigation">
+          {account && <a href="#my-bookings">My Bookings</a>}
+          <a href="#account">{account ? account.name : "Your account"}</a>
+        </nav>
       </header>
 
       <main className="page-content">
@@ -218,6 +220,7 @@ function App() {
           </div>
         </section>
 
+        {account && <MyBookings key={`${account.id}:${slotsRefresh}`} />}
         <AuthPanel account={account} status={authStatus} onAccountChange={setAccount} />
       </main>
     </div>

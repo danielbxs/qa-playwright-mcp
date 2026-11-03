@@ -18,6 +18,22 @@ export type Booking = {
   status: "active";
 };
 
+export type BookingDetails = {
+  id: number;
+  slotId: number;
+  startsAtUtc: string;
+  status: "active" | "cancelled";
+};
+
+export async function getMyBookings(signal: AbortSignal): Promise<BookingDetails[]> {
+  const response = await fetch("/api/bookings", {
+    credentials: "same-origin",
+    signal,
+  });
+  const result = await readJson<{ bookings: BookingDetails[] }>(response);
+  return result.bookings;
+}
+
 export async function getSlots(date: string, signal: AbortSignal): Promise<SlotsResponse> {
   const response = await fetch('/api/slots?date=' + encodeURIComponent(date), { signal })
   return readJson<SlotsResponse>(response)
