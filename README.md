@@ -1,0 +1,34 @@
+# Appointment Booking
+
+A single-provider appointment booking application with requirements, risk assessment, and a test strategy focused on customer-facing behavior and business rules.
+
+## Run locally
+
+Use Node.js 26 and npm. In one terminal:
+
+~~~bash
+cd api
+npm install
+npm run seed
+npm run dev
+~~~
+
+The seed command adds 09:00 and 09:30 UTC slots for the next seven days. It can be run again without duplicating slots.
+
+In a second terminal:
+
+~~~bash
+cd web
+npm install
+npm run dev
+~~~
+
+Open the URL printed by Vite. The UI sends requests through Vite's development proxy to the API on port 3000.
+
+## Project documents
+
+- [Requirements and risk assessment](docs/project-brief.md)
+- [Test strategy](docs/test-strategy.md)
+- [Data model](docs/data-model.md)
+- [API contract](docs/api-contract.md)
+- [Technical design](docs/technical-design.md)

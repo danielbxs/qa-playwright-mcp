@@ -1,122 +1,130 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import { getSlots, type SlotsResponse } from "./api";
+import "./App.css";
 
-function App() {
-  const [count, setCount] = useState(0)
+type LoadState = "loading" | "ready" | "error";
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+function tomorrowUtc(): string {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
 }
 
-export default App
+function formatTime(startsAtUtc: string, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone,
+  }).format(new Date(startsAtUtc));
+}
+
+function App() {
+  const [selectedDate, setSelectedDate] = useState(tomorrowUtc);
+  const [data, setData] = useState<SlotsResponse | null>(null);
+  const [loadState, setLoadState] = useState<LoadState>("loading");
+
+  useEffect(() => {
+    if (!selectedDate) return;
+
+    const controller = new AbortController();
+
+    getSlots(selectedDate, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setData(result);
+          setLoadState("ready");
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setLoadState("error");
+        }
+      });
+
+    return () => controller.abort();
+  }, [selectedDate]);
+
+  return (
+    <div className="app-shell">
+      <header className="site-header">
+        <div className="brand">Appointment Booking</div>
+        <span className="header-note">30-minute appointments</span>
+      </header>
+
+      <main className="page-content">
+        <div className="intro">
+          <p className="eyebrow">Book an appointment</p>
+          <h1>Find a time that works for you</h1>
+          <p className="intro-copy">
+            Choose a date to see available 30-minute appointments. Times are shown in the
+            provider's time zone.
+          </p>
+        </div>
+
+        <section className="booking-panel" aria-labelledby="slots-heading">
+          <div className="panel-heading">
+            <div>
+              <h2 id="slots-heading">Appointment times</h2>
+              <p>Select a date to view its slots.</p>
+            </div>
+            {data && <span className="timezone-label">Time zone: {data.timeZone}</span>}
+          </div>
+
+          <div className="date-field">
+            <label htmlFor="appointment-date">Date</label>
+            <input
+              id="appointment-date"
+              type="date"
+              value={selectedDate}
+              onChange={(event) => {
+                setSelectedDate(event.target.value);
+                setData(null);
+                setLoadState(event.target.value ? "loading" : "ready");
+              }}
+            />
+          </div>
+
+          <div className="slot-results" aria-live="polite">
+            {loadState === "loading" && (
+              <p className="state-message">Loading appointment times...</p>
+            )}
+            {loadState === "error" && (
+              <p className="state-message error-message" role="alert">
+                Appointment times could not be loaded. Check that the API is running, then
+                refresh this page.
+              </p>
+            )}
+            {loadState === "ready" && !data && (
+              <p className="state-message">Choose a date to view appointment times.</p>
+            )}
+            {loadState === "ready" && data?.slots.length === 0 && (
+              <p className="state-message">No appointments are listed for this date.</p>
+            )}
+            {loadState === "ready" && data && data.slots.length > 0 && (
+              <ul className="slot-list">
+                {data.slots.map((slot) => (
+                  <li className="slot-card" key={slot.id}>
+                    <span className="slot-time">
+                      {formatTime(slot.startsAtUtc, data.timeZone)}
+                    </span>
+                    <span
+                      className={
+                        slot.available
+                          ? "slot-status available"
+                          : "slot-status unavailable"
+                      }
+                    >
+                      {slot.available ? "Available" : "Booked"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+export default App;
