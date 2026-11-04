@@ -25,6 +25,7 @@ npm run dev
 
 Open the URL printed by Vite. The UI sends requests through Vite's development proxy to the API on port 3000.
 
+
 ## Project documents
 
 - [Requirements and risk assessment](docs/project-brief.md)

@@ -1,6 +1,6 @@
 # Test Strategy
 
-The tests cover the booking rules and the main customer path. API tests check rules that must hold even when the page is bypassed. UI tests check what customers see and do. The highest risks receive direct checks first.
+The planned tests cover the booking rules and the main customer path. API tests will check rules that must hold even when the page is bypassed. UI tests will check what customers see and do. The highest risks receive direct checks first.
 
 ## Highest-Risk Checks
 
@@ -30,7 +30,7 @@ The tests cover the booking rules and the main customer path. API tests check ru
 | AC-11: Cancel before the cutoff | UI | A signed-in customer owns a booking starting 24 hours and one minute from the fixed current time. | The page confirms cancellation, My Bookings shows the cancelled status, and the slot becomes available again. |
 | AC-12: Explain a blocked cancellation | UI | A signed-in customer owns a booking starting exactly 24 hours away, then 23 hours and 59 minutes away. | The Cancel button is disabled, the page explains the 24-hour rule, and the booking stays active. |
 
-Time-based checks use a fixed clock so they give the same result on every run.
+Time-based checks will use a fixed clock so they give the same result on every run.
 
 ## Manual Check
 
@@ -39,4 +39,4 @@ Time-based checks use a fixed clock so they give the same result on every run.
 
 ## Coverage
 
-All 13 acceptance criteria in the [requirements and risk assessment](./project-brief.md) have a planned check above. The table describes the intended evidence; individual test cases and data setup will be finalized during implementation.
+All 13 acceptance criteria in the [requirements and risk assessment](./project-brief.md) have a planned check above. The automated checks and their data setup will be designed and written during the QA phase.
