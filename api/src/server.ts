@@ -15,6 +15,7 @@ import {
   SESSION_LIFETIME_MS,
 } from "./sessions.js";
 import { listSlotsForDate } from "./slotQueries.js";
+import { nextProviderDate, PROVIDER_TIME_ZONE } from "./provider.js";
 const app = express();
 const PORT = Number(process.env.PORT ?? 3000);
 
@@ -29,6 +30,10 @@ const sessionCookieOptions = {
 
 app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });
+});
+
+app.get("/config", (_req, res) => {
+  res.status(200).json({ timeZone: PROVIDER_TIME_ZONE, defaultDate: nextProviderDate() });
 });
 
 app.post("/auth/register", async (req, res) => {
@@ -181,7 +186,7 @@ app.get("/bookings", (req, res) => {
     return;
   }
 
-  res.status(200).json({ bookings: listAccountBookings(account.id) });
+  res.status(200).json({ timeZone: PROVIDER_TIME_ZONE, bookings: listAccountBookings(account.id) });
 });
 
 app.get("/bookings/:id", (req, res) => {
@@ -204,7 +209,7 @@ app.get("/bookings/:id", (req, res) => {
     return;
   }
 
-  res.status(200).json(booking);
+  res.status(200).json({ ...booking, timeZone: PROVIDER_TIME_ZONE });
 });
 
 app.post("/bookings/:id/cancel", (req, res) => {
@@ -267,7 +272,7 @@ app.get("/slots", (req, res) => {
     available: Boolean(row.available),
   }));
 
-  res.status(200).json({ date, timeZone: "UTC", slots });
+  res.status(200).json({ date, timeZone: PROVIDER_TIME_ZONE, slots });
 });
 
 app.listen(PORT, () => {

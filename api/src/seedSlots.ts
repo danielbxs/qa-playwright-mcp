@@ -1,6 +1,7 @@
 import { TZDate } from "@date-fns/tz";
 import { db } from "./db.js";
 import { addDays, startOfDay } from "date-fns";
+import { formatProviderDate, PROVIDER_TIME_ZONE } from "./provider.js";
 
 const insertSlot = db.prepare(`
   INSERT INTO slots (starts_at_utc)
@@ -8,7 +9,7 @@ const insertSlot = db.prepare(`
   ON CONFLICT(starts_at_utc) DO NOTHING
 `);
 
-const firstDay = addDays(startOfDay(new TZDate(Date.now(), "UTC")), 1);
+const firstDay = addDays(startOfDay(new TZDate(Date.now(), PROVIDER_TIME_ZONE)), 1);
 const times = [
   { hour: 9, minute: 0 },
   { hour: 9, minute: 30 },
@@ -26,7 +27,7 @@ for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
       day.getDate(),
       time.hour,
       time.minute,
-      "UTC",
+      PROVIDER_TIME_ZONE,
     );
 
     const timestamp = new Date(slotStart.getTime()).toISOString();
@@ -35,6 +36,6 @@ for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
   }
 }
 
-const firstDate = firstDay.toISOString().slice(0, 10);
-const lastDate = addDays(firstDay, 6).toISOString().slice(0, 10);
-console.log(`Slots for ${firstDate} through ${lastDate}. New slots: ${insertedCount}.`);
+const firstDate = formatProviderDate(firstDay);
+const lastDate = formatProviderDate(addDays(firstDay, 6));
+console.log(`Slots for ${firstDate} through ${lastDate} (${PROVIDER_TIME_ZONE}). New slots: ${insertedCount}.`);

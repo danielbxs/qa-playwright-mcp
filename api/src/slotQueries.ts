@@ -1,10 +1,11 @@
 import { TZDate } from "@date-fns/tz";
 import { db } from "./db.js";
 import { addDays } from "date-fns";
+import { PROVIDER_TIME_ZONE } from "./provider.js";
 
 export function listSlotsForDate(date: string) {
   const [year, month, day] = date.split("-").map(Number);
-  const start = new TZDate(year, month - 1, day, "UTC");
+  const start = new TZDate(year, month - 1, day, PROVIDER_TIME_ZONE);
   const end = addDays(start, 1);
   const statement = db.prepare(
     "SELECT slots.id, slots.starts_at_utc, " +

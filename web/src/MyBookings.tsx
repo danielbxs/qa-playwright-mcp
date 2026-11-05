@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
-import { cancelBooking, getMyBookings, type BookingDetails } from "./api";
+import { cancelBooking, getMyBookings, type MyBookingsResponse } from "./api";
 
 type LoadState = "loading" | "ready" | "error";
 type Notice = { kind: "success" | "error"; text: string };
 
-function formatAppointment(startsAtUtc: string): string {
+function formatAppointment(startsAtUtc: string, timeZone: string): string {
   return new Intl.DateTimeFormat("en-US", {
     year: "numeric",
     month: "short",
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
-    timeZone: "UTC",
+    timeZone,
     timeZoneName: "short",
   }).format(new Date(startsAtUtc));
 }
@@ -19,7 +19,7 @@ function formatAppointment(startsAtUtc: string): string {
 type Props = { onCancelled: () => void };
 
 export function MyBookings({ onCancelled }: Props) {
-  const [bookings, setBookings] = useState<BookingDetails[]>([]);
+  const [data, setData] = useState<MyBookingsResponse | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [cancellingId, setCancellingId] = useState<number | null>(null);
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
@@ -31,8 +31,12 @@ export function MyBookings({ onCancelled }: Props) {
 
     try {
       const cancelled = await cancelBooking(bookingId);
-      setBookings((current) =>
-        current.map((booking) => (booking.id === bookingId ? cancelled : booking)),
+      setData((current) => current && ({
+        ...current,
+        bookings: current.bookings.map((booking) =>
+          booking.id === bookingId ? cancelled : booking,
+        ),
+      }),
       );
       setNotice({ kind: "success", text: "Your booking has been cancelled." });
       onCancelled();
@@ -53,7 +57,7 @@ export function MyBookings({ onCancelled }: Props) {
     getMyBookings(controller.signal)
       .then((result) => {
         if (!controller.signal.aborted) {
-          setBookings(result);
+          setData(result);
           setLoadState("ready");
         }
       })
@@ -70,7 +74,10 @@ export function MyBookings({ onCancelled }: Props) {
       id="my-bookings"
       aria-labelledby="bookings-heading"
     >
-      <h2 id="bookings-heading">My Bookings</h2>
+      <div className="panel-heading">
+        <h2 id="bookings-heading">My Bookings</h2>
+        {data && <span className="timezone-label">Time zone: {data.timeZone}</span>}
+      </div>
       {notice && (
         <p
           className={`booking-notice ${notice.kind}`}
@@ -87,16 +94,16 @@ export function MyBookings({ onCancelled }: Props) {
           Your bookings could not be loaded. Please refresh the page.
         </p>
       )}
-      {loadState === "ready" && bookings.length === 0 && (
+      {loadState === "ready" && data?.bookings.length === 0 && (
         <p className="state-message">You have no bookings yet.</p>
       )}
-      {loadState === "ready" && bookings.length > 0 && (
+      {loadState === "ready" && data && data.bookings.length > 0 && (
         <ul className="my-bookings-list">
-          {bookings.map((booking) => (
+          {data.bookings.map((booking) => (
             <li className="my-booking-card" key={booking.id}>
               <div>
                 <strong>Appointment #{booking.id}</strong>
-                <span>{formatAppointment(booking.startsAtUtc)}</span>
+                <span>{formatAppointment(booking.startsAtUtc, data.timeZone)}</span>
               </div>
               <span className={`booking-status ${booking.status}`}>
                 {booking.status === "active" ? "Booked" : "Cancelled"}

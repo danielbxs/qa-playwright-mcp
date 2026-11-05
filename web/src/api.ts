@@ -12,6 +12,16 @@ export type SlotsResponse = {
   slots: Slot[]
 }
 
+export type ProviderConfig = {
+  timeZone: string;
+  defaultDate: string;
+};
+
+export async function getProviderConfig(signal: AbortSignal): Promise<ProviderConfig> {
+  const response = await fetch("/api/config", { signal });
+  return readJson<ProviderConfig>(response);
+}
+
 export type Booking = {
   id: number;
   slotId: number;
@@ -34,13 +44,17 @@ export async function cancelBooking(bookingId: number): Promise<BookingDetails> 
   return readJson<BookingDetails>(response);
 }
 
-export async function getMyBookings(signal: AbortSignal): Promise<BookingDetails[]> {
+export type MyBookingsResponse = {
+  timeZone: string;
+  bookings: BookingDetails[];
+};
+
+export async function getMyBookings(signal: AbortSignal): Promise<MyBookingsResponse> {
   const response = await fetch("/api/bookings", {
     credentials: "same-origin",
     signal,
   });
-  const result = await readJson<{ bookings: BookingDetails[] }>(response);
-  return result.bookings;
+  return readJson<MyBookingsResponse>(response);
 }
 
 export async function getSlots(date: string, signal: AbortSignal): Promise<SlotsResponse> {

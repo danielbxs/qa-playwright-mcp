@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { bookSlot, getSlots, type Slot, type SlotsResponse } from "./api";
+import { bookSlot, getProviderConfig, getSlots, type Slot, type SlotsResponse } from "./api";
 import { AuthPanel } from "./AuthPanel";
 import { getCurrentAccount, type Account } from "./authApi";
 import { ApiError } from "./http";
@@ -10,12 +10,6 @@ type LoadState = "loading" | "ready" | "error";
 type AuthStatus = "checking" | "ready" | "error";
 type BookingNotice = { kind: "success" | "error"; text: string };
 
-function tomorrowUtc(): string {
-  const date = new Date();
-  date.setUTCDate(date.getUTCDate() + 1);
-  return date.toISOString().slice(0, 10);
-}
-
 function formatTime(startsAtUtc: string, timeZone: string): string {
   return new Intl.DateTimeFormat("en-US", {
     hour: "numeric",
@@ -25,7 +19,7 @@ function formatTime(startsAtUtc: string, timeZone: string): string {
 }
 
 function App() {
-  const [selectedDate, setSelectedDate] = useState(tomorrowUtc);
+  const [selectedDate, setSelectedDate] = useState("");
   const [data, setData] = useState<SlotsResponse | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [account, setAccount] = useState<Account | null>(null);
@@ -34,6 +28,22 @@ function App() {
   const [bookingNotice, setBookingNotice] = useState<BookingNotice | null>(null);
   const [slotsRefresh, setSlotsRefresh] = useState(0);
   const [bookingsRefresh, setBookingsRefresh] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    getProviderConfig(controller.signal)
+      .then((config) => {
+        if (!controller.signal.aborted) {
+          setSelectedDate((current) => current || config.defaultDate);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLoadState("error");
+      });
+
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
