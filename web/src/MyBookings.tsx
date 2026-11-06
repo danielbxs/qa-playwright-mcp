@@ -65,6 +65,13 @@ export function MyBookings() {
     return () => controller.abort();
   }, []);
 
+  const orderedBookings = [...(data?.bookings ?? [])].sort(
+    (first, second) => {
+      if (first.status === second.status) return 0;
+      return first.status === "active" ? -1 : 1;
+    },
+  );
+
   return (
     <section
       className="bookings-panel"
@@ -96,7 +103,7 @@ export function MyBookings() {
       )}
       {loadState === "ready" && data && data.bookings.length > 0 && (
         <ul className="my-bookings-list">
-          {data.bookings.map((booking) => (
+          {orderedBookings.map((booking) => (
             <li className="my-booking-card" key={booking.id}>
               <div>
                 <strong>
