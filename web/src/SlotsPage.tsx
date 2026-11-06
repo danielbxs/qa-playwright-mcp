@@ -102,7 +102,6 @@ export function SlotsPage({ account, onSessionExpired }: Props) {
   return (
     <>
         <div className="intro">
-          <p className="eyebrow">Book an appointment</p>
           <h1>Find a time that works for you</h1>
           <p className="intro-copy">
             Choose a date to see available 30-minute appointments. Times are shown in the
@@ -173,10 +172,10 @@ export function SlotsPage({ account, onSessionExpired }: Props) {
                 <ul className="slot-list">
                   {data.slots.map((slot) => (
                     <li className="slot-card" key={slot.id}>
-                      <span className="slot-time">
-                        {formatTime(slot.startsAtUtc, data.timeZone)}
-                      </span>
-                      <div className="slot-actions">
+                      <div className="slot-meta">
+                        <span className="slot-time">
+                          {formatTime(slot.startsAtUtc, data.timeZone)}
+                        </span>
                         <span
                           className={
                             slot.available
@@ -186,17 +185,17 @@ export function SlotsPage({ account, onSessionExpired }: Props) {
                         >
                           {slot.available ? "Available" : "Booked"}
                         </span>
-                        {slot.available && account && (
-                          <button
-                            className="book-button"
-                            type="button"
-                            disabled={bookingSlotId !== null}
-                            onClick={() => void handleBook(slot)}
-                          >
-                            {bookingSlotId === slot.id ? "Booking..." : "Book"}
-                          </button>
-                        )}
                       </div>
+                      {slot.available && account && (
+                        <button
+                          className="book-button"
+                          type="button"
+                          disabled={bookingSlotId !== null}
+                          onClick={() => void handleBook(slot)}
+                        >
+                          {bookingSlotId === slot.id ? "Booking..." : "Book"}
+                        </button>
+                      )}
                     </li>
                   ))}
                 </ul>

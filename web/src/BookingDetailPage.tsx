@@ -45,7 +45,6 @@ function BookingDetailLoader({ bookingId }: { bookingId: string }) {
 
   return (
     <section className="bookings-panel booking-detail" aria-labelledby="detail-heading">
-      <p className="eyebrow">My Bookings</p>
       <h1 id="detail-heading">Booking details</h1>
       {loading && <p className="state-message">Loading booking...</p>}
       {error && (

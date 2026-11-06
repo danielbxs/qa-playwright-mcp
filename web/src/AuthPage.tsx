@@ -69,7 +69,6 @@ export function AuthPage({ mode, status, account, onAccountChange }: Props) {
 
   return (
     <section className="account-panel auth-page" aria-labelledby="auth-heading">
-      <p className="eyebrow">Your account</p>
       <h1 id="auth-heading">{mode === "register" ? "Create account" : "Sign in"}</h1>
       <p className="intro-copy">
         {mode === "register"

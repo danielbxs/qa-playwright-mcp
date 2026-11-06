@@ -37,7 +37,6 @@ export function AccountPage({ account, onAccountChange }: Props) {
 
   return (
     <section className="account-panel account-page" aria-labelledby="account-heading">
-      <p className="eyebrow">Your account</p>
       <h1 id="account-heading">Account details</h1>
       <div className="account-details">
         <p><strong>Name</strong><span>{account.name}</span></p>

@@ -6,10 +6,10 @@
   -webkit-font-smoothing: antialiased;
 
   --background: oklch(13% 0.024 277);
-  --surface: oklch(19% 0.03 277);
-  --surface-raised: oklch(22% 0.034 277);
-  --surface-hover: oklch(25% 0.038 277);
-  --border: oklch(34% 0.046 277);
+  --surface: oklch(18% 0.028 277);
+  --surface-raised: oklch(22% 0.032 277);
+  --surface-hover: oklch(26% 0.036 277);
+  --border: oklch(37% 0.042 277);
   --text: oklch(96% 0.012 277);
   --muted: oklch(75% 0.028 277);
   --accent: oklch(58.5% 0.233 277.117);
@@ -31,10 +31,7 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(circle at 12% 0%, oklch(38% 0.16 277 / 0.18), transparent 32rem),
-    radial-gradient(circle at 100% 5%, oklch(31% 0.11 310 / 0.12), transparent 30rem),
-    var(--background);
+  background: var(--background);
   color: var(--text);
   margin: 0;
   min-width: 320px;

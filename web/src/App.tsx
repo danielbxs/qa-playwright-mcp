@@ -75,7 +75,7 @@ function App() {
           {account ? (
             <>
               <NavLink to="/bookings">My Bookings</NavLink>
-              <NavLink to="/account">{account.name}</NavLink>
+              <NavLink to="/account">Account</NavLink>
             </>
           ) : (
             <>
