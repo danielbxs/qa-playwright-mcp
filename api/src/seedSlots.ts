@@ -10,23 +10,20 @@ const insertSlot = db.prepare(`
 `);
 
 const firstDay = addDays(startOfDay(new TZDate(Date.now(), PROVIDER_TIME_ZONE)), 1);
-const times = [
-  { hour: 9, minute: 0 },
-  { hour: 9, minute: 30 },
-];
+const hours = [9, 10, 13, 14, 16, 17];
 
 let insertedCount = 0;
 
 for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
   const day = addDays(firstDay, dayOffset);
 
-  for (const time of times) {
+  for (const hour of hours) {
     const slotStart = new TZDate(
       day.getFullYear(),
       day.getMonth(),
       day.getDate(),
-      time.hour,
-      time.minute,
+      hour,
+      0,
       PROVIDER_TIME_ZONE,
     );
 

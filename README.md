@@ -13,7 +13,7 @@ npm run seed
 npm run dev
 ~~~
 
-The seed command adds 09:00 and 09:30 slots in the provider's time zone for the next seven days. It can be run again without duplicating slots.
+The seed command adds six 30-minute slots per day for the next seven days, starting at 09:00, 10:00, 13:00, 14:00, 16:00, and 17:00 in the provider's time zone. It can be run again without duplicating slots. Slots from previous seed runs remain in the database, including previously booked times.
 The provider time zone defaults to UTC. To use another IANA time zone, set `PROVIDER_TIME_ZONE` to the same value when running both the seed command and the API. Set it before seeding a new database because existing slots keep their stored UTC start times.
 
 In a second terminal:
