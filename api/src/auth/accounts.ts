@@ -1,4 +1,4 @@
-import { db } from "./db.js";
+import { db } from "../db.js";
 import { hashPassword, verifyPassword } from "./passwords.js";
 
 const insertAccount = db.prepare(

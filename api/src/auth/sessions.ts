@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { db } from "./db.js";
+import { db } from "../db.js";
 
 export const SESSION_COOKIE = "booking_session";
 export const SESSION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;

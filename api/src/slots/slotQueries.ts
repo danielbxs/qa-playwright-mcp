@@ -1,5 +1,5 @@
 import { TZDate } from "@date-fns/tz";
-import { db } from "./db.js";
+import { db } from "../db.js";
 import { addDays } from "date-fns";
 import { PROVIDER_TIME_ZONE } from "./provider.js";
 

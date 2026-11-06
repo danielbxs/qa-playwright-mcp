@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "seed": "tsx src/seedSlots.ts",
+    "seed": "tsx src/slots/seedSlots.ts",
     "typecheck": "tsc --noEmit"
   },
   "type": "module",

@@ -1,4 +1,4 @@
-import { db } from "./db.js";
+import { db } from "../db.js";
 
 const findSlot = db.prepare("SELECT id, starts_at_utc FROM slots WHERE id = ?");
 const insertBooking = db.prepare(
