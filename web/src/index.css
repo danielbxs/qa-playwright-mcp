@@ -5,17 +5,17 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 
-  --background: oklch(13% 0.024 277);
-  --surface: oklch(18% 0.028 277);
-  --surface-raised: oklch(22% 0.032 277);
-  --surface-hover: oklch(26% 0.036 277);
-  --border: oklch(37% 0.042 277);
-  --text: oklch(96% 0.012 277);
-  --muted: oklch(75% 0.028 277);
-  --accent: oklch(58.5% 0.233 277.117);
-  --accent-hover: oklch(65% 0.21 277.117);
-  --accent-light: oklch(78% 0.14 277.117);
-  --accent-soft: oklch(58.5% 0.233 277.117 / 0.16);
+  --background: oklch(18% 0.006 260);
+  --surface: oklch(22% 0.006 260);
+  --surface-raised: oklch(26% 0.007 260);
+  --surface-hover: oklch(30% 0.008 260);
+  --border: oklch(39% 0.008 260);
+  --text: oklch(96% 0.006 260);
+  --muted: oklch(76% 0.008 260);
+  --accent: oklch(62.3% 0.214 259.815);
+  --accent-hover: oklch(69% 0.19 259.815);
+  --accent-light: oklch(80% 0.13 259.815);
+  --accent-soft: oklch(62.3% 0.214 259.815 / 0.16);
   --success: oklch(78% 0.15 160);
   --success-soft: oklch(44% 0.09 160 / 0.22);
   --danger: oklch(78% 0.14 25);

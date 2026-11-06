@@ -1,5 +1,7 @@
 .app-shell {
-  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
 }
 
 .site-header {
@@ -44,9 +46,16 @@
 }
 
 .page-content {
+  flex: 1;
   margin: 0 auto;
   max-width: 1120px;
   padding: clamp(2.5rem, 6vw, 5rem) 1.5rem 6rem;
+  width: 100%;
+}
+
+.page-content:has(> .auth-page) {
+  display: grid;
+  place-items: center;
 }
 
 .intro {
@@ -263,7 +272,7 @@ h1 {
 .slot-card:hover,
 .my-booking-card:hover {
   background: var(--surface-hover);
-  border-color: oklch(58.5% 0.233 277.117 / 0.45);
+  border-color: oklch(62.3% 0.214 259.815 / 0.45);
 }
 
 .slot-card {
@@ -306,7 +315,7 @@ h1 {
 
 .slot-status.unavailable,
 .booking-status.cancelled {
-  background: oklch(40% 0.025 277 / 0.4);
+  background: oklch(40% 0.008 260 / 0.4);
   color: var(--muted);
 }
 
@@ -323,7 +332,7 @@ h1 {
 
 .book-button,
 .primary-button {
-  background: oklch(49% 0.21 277.117);
+  background: oklch(53% 0.19 259.815);
   border: 1px solid var(--accent);
   color: white;
 }
@@ -366,6 +375,10 @@ input:focus-visible {
   max-width: 660px;
 }
 
+.auth-page {
+  width: min(100%, 500px);
+}
+
 .auth-page h1,
 .account-page h1,
 .booking-detail h1 {
@@ -379,7 +392,6 @@ input:focus-visible {
 .auth-form {
   display: grid;
   gap: 1.15rem;
-  max-width: 430px;
 }
 
 .auth-form > .primary-button {
@@ -419,6 +431,7 @@ input:focus-visible {
 .auth-switch {
   color: var(--muted);
   margin: 1.5rem 0 0;
+  text-align: center;
 }
 
 .account-details,

@@ -102,14 +102,13 @@ export function AuthPage({ mode, status, account, onAccountChange }: Props) {
                   id="account-name"
                   autoComplete="name"
                   aria-invalid={Boolean(fieldErrors.name)}
-                  aria-describedby={fieldErrors.name ? "name-hint name-error" : "name-hint"}
+                  aria-describedby={fieldErrors.name ? "name-error" : undefined}
                   value={name}
                   onChange={(event) => {
                     setName(event.target.value);
                     setFieldErrors((current) => ({ ...current, name: undefined }));
                   }}
                 />
-                <span className="field-hint" id="name-hint">Letters and spaces only</span>
                 {fieldErrors.name && <span className="field-error" id="name-error" role="alert">{fieldErrors.name}</span>}
               </div>
             )}
@@ -119,16 +118,16 @@ export function AuthPage({ mode, status, account, onAccountChange }: Props) {
                 id="account-email"
                 type="email"
                 autoComplete="email"
-                  aria-invalid={Boolean(fieldErrors.email)}
-                  aria-describedby={fieldErrors.email ? "email-error" : undefined}
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? "email-error" : undefined}
                 value={email}
-                  onChange={(event) => {
-                    setEmail(event.target.value);
-                    setFieldErrors((current) => ({ ...current, email: undefined }));
-                    setFormError(null);
-                  }}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setFieldErrors((current) => ({ ...current, email: undefined }));
+                  setFormError(null);
+                }}
               />
-                {fieldErrors.email && <span className="field-error" id="email-error" role="alert">{fieldErrors.email}</span>}
+              {fieldErrors.email && <span className="field-error" id="email-error" role="alert">{fieldErrors.email}</span>}
             </div>
             <div className="form-field">
               <label htmlFor="account-password">Password</label>
@@ -136,16 +135,14 @@ export function AuthPage({ mode, status, account, onAccountChange }: Props) {
                 id="account-password"
                 type={showPassword ? "text" : "password"}
                 autoComplete={mode === "register" ? "new-password" : "current-password"}
-                  aria-invalid={Boolean(fieldErrors.password)}
-                  aria-describedby={mode === "register"
-                    ? fieldErrors.password ? "password-hint password-error" : "password-hint"
-                    : fieldErrors.password ? "password-error" : undefined}
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={fieldErrors.password ? "password-error" : undefined}
                 value={password}
-                  onChange={(event) => {
-                    setPassword(event.target.value);
-                    setFieldErrors((current) => ({ ...current, password: undefined }));
-                    setFormError(null);
-                  }}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  setFieldErrors((current) => ({ ...current, password: undefined }));
+                  setFormError(null);
+                }}
               />
               <button
                 className="password-toggle"
@@ -155,9 +152,6 @@ export function AuthPage({ mode, status, account, onAccountChange }: Props) {
               >
                 {showPassword ? "Hide password" : "Show password"}
               </button>
-              {mode === "register" && (
-                <span className="field-hint" id="password-hint">8 to 128 characters, including a non-space character</span>
-              )}
               {fieldErrors.password && <span className="field-error" id="password-error" role="alert">{fieldErrors.password}</span>}
             </div>
             {formError && <p className="form-error" role="alert">{formError}</p>}

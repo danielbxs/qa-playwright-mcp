@@ -78,10 +78,7 @@ function App() {
               <NavLink to="/account">Account</NavLink>
             </>
           ) : (
-            <>
-              <NavLink to="/auth/signin">Sign in</NavLink>
-              <NavLink to="/auth/register">Create account</NavLink>
-            </>
+            <NavLink to="/auth/signin">Sign in</NavLink>
           )}
         </nav>
       </header>
