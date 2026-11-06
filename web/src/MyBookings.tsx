@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { cancelBooking, getMyBookings, type MyBookingsResponse } from "./api";
 
 type LoadState = "loading" | "ready" | "error";
@@ -16,7 +17,7 @@ function formatAppointment(startsAtUtc: string, timeZone: string): string {
   }).format(new Date(startsAtUtc));
 }
 
-type Props = { onCancelled: () => void };
+type Props = { onCancelled?: () => void };
 
 export function MyBookings({ onCancelled }: Props) {
   const [data, setData] = useState<MyBookingsResponse | null>(null);
@@ -39,7 +40,7 @@ export function MyBookings({ onCancelled }: Props) {
       }),
       );
       setNotice({ kind: "success", text: "Your booking has been cancelled." });
-      onCancelled();
+      onCancelled?.();
     } catch (error) {
       setNotice({
         kind: "error",
@@ -102,7 +103,9 @@ export function MyBookings({ onCancelled }: Props) {
           {data.bookings.map((booking) => (
             <li className="my-booking-card" key={booking.id}>
               <div>
-                <strong>Appointment #{booking.id}</strong>
+                <strong>
+                  <Link to={`/bookings/${booking.id}`}>Appointment #{booking.id}</Link>
+                </strong>
                 <span>{formatAppointment(booking.startsAtUtc, data.timeZone)}</span>
               </div>
               <span className={`booking-status ${booking.status}`}>

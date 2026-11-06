@@ -36,6 +36,16 @@ export type BookingDetails = {
   canCancel: boolean;
 };
 
+export type BookingDetailResponse = BookingDetails & { timeZone: string };
+
+export async function getBooking(bookingId: string, signal: AbortSignal): Promise<BookingDetailResponse> {
+  const response = await fetch(`/api/bookings/${encodeURIComponent(bookingId)}`, {
+    credentials: "same-origin",
+    signal,
+  });
+  return readJson<BookingDetailResponse>(response);
+}
+
 export async function cancelBooking(bookingId: number): Promise<BookingDetails> {
   const response = await fetch(`/api/bookings/${bookingId}/cancel`, {
     method: "POST",

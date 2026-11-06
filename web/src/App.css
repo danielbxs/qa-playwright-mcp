@@ -15,6 +15,7 @@
   font-size: 1rem;
   font-weight: 750;
   letter-spacing: -0.02em;
+  text-decoration: none;
 }
 
 .header-links {
@@ -37,6 +38,11 @@
 .header-links a:focus-visible {
   outline: 3px solid #8fd3c5;
   outline-offset: 4px;
+}
+
+.header-links a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.3rem;
 }
 
 .page-content {
@@ -251,6 +257,58 @@ h1 {
   border-radius: 16px;
   margin-top: 1.5rem;
   padding: 2rem;
+}
+
+.auth-page,
+.account-page,
+.booking-detail {
+  max-width: 640px;
+}
+
+.auth-page h1,
+.account-page h1,
+.booking-detail h1 {
+  color: #183b4e;
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  margin: 0;
+}
+
+.auth-switch {
+  color: #536a76;
+  margin: 1.5rem 0 0;
+}
+
+.auth-switch a,
+.text-link,
+.signin-hint a,
+.my-booking-card a,
+.account-panel a {
+  color: #1b675d;
+}
+
+.booking-detail .text-link {
+  display: inline-block;
+  margin-top: 1.5rem;
+}
+
+.detail-fields,
+.account-page .account-details {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.detail-fields p,
+.account-page .account-details p {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.detail-fields strong,
+.account-page .account-details strong {
+  color: #657680;
+  font-size: 0.8rem;
 }
 
 .account-panel h2,
