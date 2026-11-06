@@ -17,9 +17,7 @@ function formatAppointment(startsAtUtc: string, timeZone: string): string {
   }).format(new Date(startsAtUtc));
 }
 
-type Props = { onCancelled?: () => void };
-
-export function MyBookings({ onCancelled }: Props) {
+export function MyBookings() {
   const [data, setData] = useState<MyBookingsResponse | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [cancellingId, setCancellingId] = useState<number | null>(null);
@@ -37,10 +35,8 @@ export function MyBookings({ onCancelled }: Props) {
         bookings: current.bookings.map((booking) =>
           booking.id === bookingId ? cancelled : booking,
         ),
-      }),
-      );
+      }));
       setNotice({ kind: "success", text: "Your booking has been cancelled." });
-      onCancelled?.();
     } catch (error) {
       setNotice({
         kind: "error",
@@ -113,37 +109,42 @@ export function MyBookings({ onCancelled }: Props) {
               </span>
               {booking.status === "active" && (
                 <div className="cancel-action">
-                  <button
-                    className="secondary-button"
-                    type="button"
-                    disabled={!booking.canCancel || cancellingId !== null}
-                    onClick={() => setConfirmingId(booking.id)}
-                  >
-                    Cancel booking
-                  </button>
-                  {confirmingId === booking.id && (
-                    <div className="cancel-confirmation">
+                  {confirmingId === booking.id ? (
+                    <div className="cancel-confirmation" role="group" aria-label={`Cancel appointment ${booking.id}`}>
                       <span>Cancel this booking?</span>
-                      <button
-                        className="primary-button"
-                        type="button"
-                        disabled={cancellingId !== null}
-                        onClick={() => void handleCancel(booking.id)}
-                      >
-                        {cancellingId === booking.id ? "Cancelling..." : "Confirm cancellation"}
-                      </button>
+                      <div className="cancel-confirmation-buttons">
+                        <button
+                          className="primary-button"
+                          type="button"
+                          disabled={cancellingId !== null}
+                          onClick={() => void handleCancel(booking.id)}
+                        >
+                          {cancellingId === booking.id ? "Cancelling..." : "Confirm cancellation"}
+                        </button>
+                        <button
+                          className="keep-button"
+                          type="button"
+                          disabled={cancellingId !== null}
+                          onClick={() => setConfirmingId(null)}
+                        >
+                          Keep booking
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
                       <button
                         className="secondary-button"
                         type="button"
-                        disabled={cancellingId !== null}
-                        onClick={() => setConfirmingId(null)}
+                        disabled={!booking.canCancel || cancellingId !== null}
+                        onClick={() => setConfirmingId(booking.id)}
                       >
-                        Keep booking
+                        Cancel booking
                       </button>
-                    </div>
-                  )}
-                  {!booking.canCancel && (
-                    <span>Bookings can only be cancelled with more than 24 hours' notice.</span>
+                      {!booking.canCancel && (
+                        <span>Bookings can only be cancelled with more than 24 hours' notice.</span>
+                      )}
+                    </>
                   )}
                 </div>
               )}

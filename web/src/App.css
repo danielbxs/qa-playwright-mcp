@@ -235,6 +235,13 @@ h1 {
   padding: 0.9rem 1rem;
 }
 
+.notice-link {
+  display: inline-block;
+  font-weight: 700;
+  margin-left: 0.8rem;
+  white-space: nowrap;
+}
+
 .signin-hint {
   color: var(--muted);
   margin: 0 0 1rem;
@@ -486,17 +493,36 @@ input:focus-visible {
 }
 
 .cancel-confirmation {
-  background: var(--background);
+  background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: 0.75rem;
   display: grid;
-  gap: 0.6rem;
-  padding: 0.75rem;
-  width: 100%;
+  gap: 0.45rem;
+  padding: 0.6rem;
 }
 
-.cancel-confirmation button {
-  width: 100%;
+.cancel-confirmation-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cancel-confirmation-buttons button {
+  min-height: 2.2rem;
+  padding: 0.45rem 0.65rem;
+}
+
+.keep-button {
+  background: var(--success-soft);
+  border: 1px solid var(--success);
+  border-radius: 0.65rem;
+  color: var(--success);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.keep-button:hover:not(:disabled) {
+  background: oklch(44% 0.09 160 / 0.4);
 }
 
 .booking-detail .text-link {

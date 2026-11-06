@@ -141,6 +141,9 @@ export function SlotsPage({ account, onSessionExpired }: Props) {
               role={bookingNotice.kind === "error" ? "alert" : "status"}
             >
               {bookingNotice.text}
+              {bookingNotice.kind === "success" && (
+                <Link className="notice-link" to="/bookings">See your bookings →</Link>
+              )}
             </p>
           )}
 
