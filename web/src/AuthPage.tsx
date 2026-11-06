@@ -1,9 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { registerAccount, signIn, type Account } from "./authApi";
+import { ApiError } from "./http";
 
 type AuthStatus = "checking" | "ready" | "error";
 type Mode = "signin" | "register";
+type FieldName = "name" | "email" | "password";
+type FieldErrors = Partial<Record<FieldName, string>>;
+
+function isFieldName(value: string | null): value is FieldName {
+  return value === "name" || value === "email" || value === "password";
+}
 type Props = {
   mode: Mode;
   status: AuthStatus;
@@ -20,26 +27,31 @@ export function AuthPage({ mode, status, account, onAccountChange }: Props) {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
-    setError(null);
+    setFieldErrors({});
+    setFormError(null);
 
     try {
       if (mode === "register") {
         await registerAccount(name, email, password);
-        setPassword("");
         navigate("/auth/signin", { replace: true, state: { registered: true, email } });
       } else {
         const signedInAccount = await signIn(email, password);
-        setPassword("");
         onAccountChange(signedInAccount);
-        navigate(routeState?.from ?? "/bookings", { replace: true });
+        navigate(routeState?.from ?? "/", { replace: true });
       }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "The request could not be completed.");
+      const message = caught instanceof Error ? caught.message : "The request could not be completed.";
+      if (caught instanceof ApiError && isFieldName(caught.field)) {
+        setFieldErrors({ [caught.field]: message });
+      } else {
+        setFormError(message);
+      }
     } finally {
       setBusy(false);
     }
@@ -83,19 +95,23 @@ export function AuthPage({ mode, status, account, onAccountChange }: Props) {
               You have signed out.
             </p>
           )}
-          {error && <p className="account-message error-message" role="alert">{error}</p>}
-
-          <form className="auth-form" onSubmit={handleSubmit} noValidate>
+          <form className="auth-form" onSubmit={handleSubmit} aria-busy={busy} noValidate>
             {mode === "register" && (
               <div className="form-field">
                 <label htmlFor="account-name">Name</label>
                 <input
                   id="account-name"
                   autoComplete="name"
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={fieldErrors.name ? "name-hint name-error" : "name-hint"}
                   value={name}
-                  onChange={(event) => setName(event.target.value)}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    setFieldErrors((current) => ({ ...current, name: undefined }));
+                  }}
                 />
-                <span className="field-hint">Letters and spaces only</span>
+                <span className="field-hint" id="name-hint">Letters and spaces only</span>
+                {fieldErrors.name && <span className="field-error" id="name-error" role="alert">{fieldErrors.name}</span>}
               </div>
             )}
             <div className="form-field">
@@ -104,9 +120,16 @@ export function AuthPage({ mode, status, account, onAccountChange }: Props) {
                 id="account-email"
                 type="email"
                 autoComplete="email"
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? "email-error" : undefined}
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    setFieldErrors((current) => ({ ...current, email: undefined }));
+                    setFormError(null);
+                  }}
               />
+                {fieldErrors.email && <span className="field-error" id="email-error" role="alert">{fieldErrors.email}</span>}
             </div>
             <div className="form-field">
               <label htmlFor="account-password">Password</label>
@@ -114,8 +137,16 @@ export function AuthPage({ mode, status, account, onAccountChange }: Props) {
                 id="account-password"
                 type={showPassword ? "text" : "password"}
                 autoComplete={mode === "register" ? "new-password" : "current-password"}
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={mode === "register"
+                    ? fieldErrors.password ? "password-hint password-error" : "password-hint"
+                    : fieldErrors.password ? "password-error" : undefined}
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    setFieldErrors((current) => ({ ...current, password: undefined }));
+                    setFormError(null);
+                  }}
               />
               <button
                 className="password-toggle"
@@ -126,11 +157,13 @@ export function AuthPage({ mode, status, account, onAccountChange }: Props) {
                 {showPassword ? "Hide password" : "Show password"}
               </button>
               {mode === "register" && (
-                <span className="field-hint">8 to 128 characters, including a non-space character</span>
+                <span className="field-hint" id="password-hint">8 to 128 characters, including a non-space character</span>
               )}
+              {fieldErrors.password && <span className="field-error" id="password-error" role="alert">{fieldErrors.password}</span>}
             </div>
+            {formError && <p className="form-error" role="alert">{formError}</p>}
             <button className="primary-button" type="submit" disabled={busy}>
-              {busy ? "Please wait..." : mode === "register" ? "Create account" : "Sign in"}
+              {mode === "register" ? "Create account" : "Sign in"}
             </button>
           </form>
           <p className="auth-switch">

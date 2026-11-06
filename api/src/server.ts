@@ -48,17 +48,17 @@ app.post("/auth/register", async (req, res) => {
   const { name, email, password } = fields;
 
   if (typeof name !== "string" || name.trim() === "") {
-    res.status(400).json({ error: "Name is required." });
+    res.status(400).json({ error: "Name is required.", field: "name" });
     return;
   }
 
   if (!/^\p{L}[\p{L}\p{M}]*(?: \p{L}[\p{L}\p{M}]*)*$/u.test(name.trim())) {
-    res.status(400).json({ error: "Name can contain letters and spaces only." });
+    res.status(400).json({ error: "Name can contain letters and spaces only.", field: "name" });
     return;
   }
 
   if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email.trim())) {
-    res.status(400).json({ error: "Enter a valid email address." });
+    res.status(400).json({ error: "Enter a valid email address.", field: "email" });
     return;
   }
 
@@ -67,12 +67,12 @@ app.post("/auth/register", async (req, res) => {
     Array.from(password).length < 8 ||
     Array.from(password).length > 128
   ) {
-    res.status(400).json({ error: "Password must be 8 to 128 characters." });
+    res.status(400).json({ error: "Password must be 8 to 128 characters.", field: "password" });
     return;
   }
 
   if (password.trim() === "") {
-    res.status(400).json({ error: "Password must contain a non-space character." });
+    res.status(400).json({ error: "Password must contain a non-space character.", field: "password" });
     return;
   }
 
@@ -83,7 +83,7 @@ app.post("/auth/register", async (req, res) => {
   });
 
   if (account === null) {
-    res.status(409).json({ error: "Email address is already in use." });
+    res.status(409).json({ error: "Email address is already in use.", field: "email" });
     return;
   }
 
@@ -102,12 +102,12 @@ app.post("/auth/signin", async (req, res) => {
   const { email, password } = fields;
 
   if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email.trim())) {
-    res.status(400).json({ error: "Enter a valid email address." });
+    res.status(400).json({ error: "Enter a valid email address.", field: "email" });
     return;
   }
 
   if (typeof password !== "string" || password === "") {
-    res.status(400).json({ error: "Password is required." });
+    res.status(400).json({ error: "Password is required.", field: "password" });
     return;
   }
 

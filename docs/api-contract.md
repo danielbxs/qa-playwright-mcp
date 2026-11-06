@@ -36,3 +36,5 @@ The API identifies a signed-in customer from their session. Booking requests do 
 
 For both endpoints with a booking ID, a missing booking and another customer's booking return the same `404` response. The API does not reveal whether another customer's booking exists.
 
+Registration and sign-in validation errors include a `field` value of `name`, `email`, or `password` when one input needs correction. An incorrect email or password at sign-in remains a general `401` error without a field value.
+
