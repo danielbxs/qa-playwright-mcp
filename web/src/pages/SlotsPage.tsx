@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { bookSlot, getProviderConfig, getSlots, type Slot, type SlotsResponse } from "./api";
-import type { Account } from "./authApi";
-import { ApiError } from "./http";
+import { bookSlot, getProviderConfig, getSlots, type Slot, type SlotsResponse } from "../api/bookingApi";
+import type { Account } from "../api/authApi";
+import { ApiError } from "../api/http";
+import { SlotCard } from "../components/SlotCard";
 
 type LoadState = "loading" | "ready" | "error";
 type BookingNotice = { kind: "success" | "error"; text: string };
@@ -171,32 +172,14 @@ export function SlotsPage({ account, onSessionExpired }: Props) {
                 )}
                 <ul className="slot-list">
                   {data.slots.map((slot) => (
-                    <li className="slot-card" key={slot.id}>
-                      <div className="slot-meta">
-                        <span className="slot-time">
-                          {formatTime(slot.startsAtUtc, data.timeZone)}
-                        </span>
-                        <span
-                          className={
-                            slot.available
-                              ? "slot-status available"
-                              : "slot-status unavailable"
-                          }
-                        >
-                          {slot.available ? "Available" : "Booked"}
-                        </span>
-                      </div>
-                      {slot.available && account && (
-                        <button
-                          className="book-button"
-                          type="button"
-                          disabled={bookingSlotId !== null}
-                          onClick={() => void handleBook(slot)}
-                        >
-                          {bookingSlotId === slot.id ? "Booking..." : "Book"}
-                        </button>
-                      )}
-                    </li>
+                    <SlotCard
+                      key={slot.id}
+                      slot={slot}
+                      timeZone={data.timeZone}
+                      canBook={account !== null}
+                      bookingSlotId={bookingSlotId}
+                      onBook={(selected) => void handleBook(selected)}
+                    />
                   ))}
                 </ul>
               </>

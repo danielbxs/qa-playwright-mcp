@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { getBooking, type BookingDetailResponse } from "./api";
-import { ApiError } from "./http";
+import { getBooking, type BookingDetailResponse } from "../api/bookingApi";
+import { ApiError } from "../api/http";
 
 function formatAppointment(startsAtUtc: string, timeZone: string): string {
   return new Intl.DateTimeFormat("en-US", {

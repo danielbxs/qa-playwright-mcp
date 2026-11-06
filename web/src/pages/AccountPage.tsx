@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { signOut, type Account } from "./authApi";
-import { ApiError } from "./http";
+import { signOut, type Account } from "../api/authApi";
+import { ApiError } from "../api/http";
 
 type Props = {
   account: Account | null;

@@ -1,11 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from "react-router";
-import { AccountPage } from "./AccountPage";
-import { AuthPage } from "./AuthPage";
-import { getCurrentAccount, type Account } from "./authApi";
-import { BookingDetailPage } from "./BookingDetailPage";
-import { MyBookings } from "./MyBookings";
-import { SlotsPage } from "./SlotsPage";
+import { AccountPage } from "./pages/AccountPage";
+import { AuthPage } from "./pages/AuthPage";
+import { getCurrentAccount, type Account } from "./api/authApi";
+import { BookingDetailPage } from "./pages/BookingDetailPage";
+import { MyBookings } from "./pages/MyBookings";
+import { SlotsPage } from "./pages/SlotsPage";
 import "./App.css";
 
 type AuthStatus = "checking" | "ready" | "error";

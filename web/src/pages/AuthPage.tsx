@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { registerAccount, signIn, type Account } from "./authApi";
-import { ApiError } from "./http";
+import { registerAccount, signIn, type Account } from "../api/authApi";
+import { ApiError } from "../api/http";
 
 type AuthStatus = "checking" | "ready" | "error";
 type Mode = "signin" | "register";

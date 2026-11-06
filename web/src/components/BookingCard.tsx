@@ -1,0 +1,91 @@
+import { Link } from "react-router";
+import type { BookingDetails } from "../api/bookingApi";
+
+type Props = {
+  booking: BookingDetails;
+  timeZone: string;
+  confirming: boolean;
+  cancellingId: number | null;
+  onConfirm: (bookingId: number) => void;
+  onCancel: (bookingId: number) => void;
+  onKeep: () => void;
+};
+
+export function BookingCard({
+  booking,
+  timeZone,
+  confirming,
+  cancellingId,
+  onConfirm,
+  onCancel,
+  onKeep,
+}: Props) {
+  const appointment = new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone,
+    timeZoneName: "short",
+  }).format(new Date(booking.startsAtUtc));
+
+  return (
+    <li className="my-booking-card">
+      <div>
+        <strong>
+          <Link to={`/bookings/${booking.id}`}>Appointment #{booking.id}</Link>
+        </strong>
+        <span>{appointment}</span>
+      </div>
+      <span className={`booking-status ${booking.status}`}>
+        {booking.status === "active" ? "Booked" : "Cancelled"}
+      </span>
+      {booking.status === "active" && (
+        <div className="cancel-action">
+          {confirming ? (
+            <div
+              className="cancel-confirmation"
+              role="group"
+              aria-label={`Cancel appointment ${booking.id}`}
+            >
+              <span>Cancel this booking?</span>
+              <div className="cancel-confirmation-buttons">
+                <button
+                  className="primary-button"
+                  type="button"
+                  disabled={cancellingId !== null}
+                  onClick={() => onCancel(booking.id)}
+                >
+                  {cancellingId === booking.id ? "Cancelling..." : "Confirm cancellation"}
+                </button>
+                <button
+                  className="keep-button"
+                  type="button"
+                  disabled={cancellingId !== null}
+                  onClick={onKeep}
+                >
+                  Keep booking
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <button
+                className="secondary-button"
+                type="button"
+                disabled={!booking.canCancel || cancellingId !== null}
+                onClick={() => onConfirm(booking.id)}
+              >
+                Cancel booking
+              </button>
+              {!booking.canCancel && (
+                <span>Bookings can only be cancelled with more than 24 hours' notice.</span>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
