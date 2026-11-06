@@ -4,31 +4,31 @@ The planned tests cover the booking rules and the main customer path. API tests 
 
 ## Highest-Risk Checks
 
-| Requirement | Test type | Test data | Expected result |
-| --- | --- | --- | --- |
-| AC-08: Prevent double booking | API | Two signed-in customers and one free slot. | Both try to book the same slot at the same time. One succeeds, one receives a conflict response, and only one active booking exists. |
-| AC-09: View owned bookings | UI | Customers A and B each have a booking. | My Bookings shows each customer only their own booking, including its date, start time, and status. |
-| AC-10: Enforce booking ownership | API | Customer A has a booking; customer B is signed in. | B cannot view or cancel A's booking, even with its booking ID. A's booking remains unchanged. |
-| AC-13: Enforce the cancellation cutoff | API | A customer has a booking. Set the current time so it starts exactly 24 hours away, then 23 hours and 59 minutes away. | Both cancellation requests fail with an explanation. The booking stays active and the slot stays unavailable. |
+| Requirement                            | Test type | Test data                                                                                                             | Expected result                                                                                                                      |
+| -------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| AC-08: Prevent double booking          | API       | Two signed-in customers and one free slot.                                                                            | Both try to book the same slot at the same time. One succeeds, one receives a conflict response, and only one active booking exists. |
+| AC-09: View owned bookings             | UI        | Customers A and B each have a booking.                                                                                | My Bookings shows each customer only their own booking, including its date, start time, and status.                                  |
+| AC-10: Enforce booking ownership       | API       | Customer A has a booking; customer B is signed in.                                                                    | B cannot view or cancel A's booking, even with its booking ID. A's booking remains unchanged.                                        |
+| AC-13: Enforce the cancellation cutoff | API       | A customer has a booking. Set the current time so it starts exactly 24 hours away, then 23 hours and 59 minutes away. | Both cancellation requests fail with an explanation. The booking stays active and the slot stays unavailable.                        |
 
 ## Accounts and Slot Display
 
-| Requirement | Test type | Test data | Expected result |
-| --- | --- | --- | --- |
-| AC-01: View slots | UI | A date with both free and booked slots. | The selected date shows the correct start times, availability, and time zone. |
-| AC-02: Create an account | UI | An unused email address, name, and an 8-character password. | Registration through the UI succeeds. The new credentials also work through the login API, proving the account was saved. |
-| AC-03: Reject invalid registration | UI | Missing fields, an invalid email address, a name with digits or symbols, passwords of 7 and 129 characters, an all-space password, and an email address already in use. | Each attempt shows a relevant error. Rejected new credentials cannot sign in; the existing account still accepts its original password and rejects the attempted new one. |
-| AC-04: Sign in | UI | A registered account with the correct password. | Sign-in succeeds and My Bookings opens. |
-| AC-05: Reject incorrect credentials | UI | A registered email with a wrong password, and an unknown email. | Sign-in fails in both cases and My Bookings remains inaccessible. |
-| AC-06: Sign out | UI | A signed-in account. | The Sign out control works. My Bookings requires sign-in again, and the old session cannot retrieve bookings through the API. |
+| Requirement                         | Test type | Test data                                                                                                                                                               | Expected result                                                                                                                                                           |
+| ----------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-01: View slots                   | UI        | A date with both free and booked slots.                                                                                                                                 | The selected date shows the correct start times, availability, and time zone.                                                                                             |
+| AC-02: Create an account            | UI        | An unused email address, name, and an 8-character password.                                                                                                             | Registration through the UI succeeds. The new credentials also work through the login API, proving the account was saved.                                                 |
+| AC-03: Reject invalid registration  | UI        | Missing fields, an invalid email address, a name with digits or symbols, passwords of 7 and 129 characters, an all-space password, and an email address already in use. | Each attempt shows a relevant error. Rejected new credentials cannot sign in; the existing account still accepts its original password and rejects the attempted new one. |
+| AC-04: Sign in                      | UI        | A registered account with the correct password.                                                                                                                         | Sign-in succeeds and My Bookings opens.                                                                                                                                   |
+| AC-05: Reject incorrect credentials | UI        | A registered email with a wrong password, and an unknown email.                                                                                                         | Sign-in fails in both cases and My Bookings remains inaccessible.                                                                                                         |
+| AC-06: Sign out                     | UI        | A signed-in account.                                                                                                                                                    | The Sign out control works. My Bookings requires sign-in again, and the old session cannot retrieve bookings through the API.                                             |
 
 ## Booking and Cancellation
 
-| Requirement | Test type | Test data | Expected result |
-| --- | --- | --- | --- |
-| AC-07: Book an available slot | UI | A signed-in customer and one free slot. | The page confirms the booking. It appears in My Bookings with the chosen date and time, and the slot is no longer available. |
-| AC-11: Cancel before the cutoff | UI | A signed-in customer owns a booking starting 24 hours and one minute from the fixed current time. | The page confirms cancellation, My Bookings shows the cancelled status, and the slot becomes available again. |
-| AC-12: Explain a blocked cancellation | UI | A signed-in customer owns a booking starting exactly 24 hours away, then 23 hours and 59 minutes away. | The Cancel button is disabled, the page explains the 24-hour rule, and the booking stays active. |
+| Requirement                           | Test type | Test data                                                                                              | Expected result                                                                                                              |
+| ------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| AC-07: Book an available slot         | UI        | A signed-in customer and one free slot.                                                                | The page confirms the booking. It appears in My Bookings with the chosen date and time, and the slot is no longer available. |
+| AC-11: Cancel before the cutoff       | UI        | A signed-in customer owns a booking starting 24 hours and one minute from the fixed current time.      | The page confirms cancellation, My Bookings shows the cancelled status, and the slot becomes available again.                |
+| AC-12: Explain a blocked cancellation | UI        | A signed-in customer owns a booking starting exactly 24 hours away, then 23 hours and 59 minutes away. | The Cancel button is disabled, the page explains the 24-hour rule, and the booking stays active.                             |
 
 Time-based checks will use a fixed clock so they give the same result on every run.
 
@@ -40,3 +40,12 @@ Time-based checks will use a fixed clock so they give the same result on every r
 ## Coverage
 
 All 13 acceptance criteria in the [requirements and risk assessment](./project-brief.md) have a planned check above. The automated checks and their data setup will be designed and written during the QA phase.
+
+The current evidence below comes from reported manual exploration. Reproducible execution records and automated checks have not yet been added to the repository.
+
+| Criterion | Planned check | Current evidence | Gap |
+| --- | --- | --- | --- |
+| AC-08 | API | One customer booked a slot. A second customer then received a conflict message, and the UI showed the slot as booked. | Simultaneous requests remain untested. Send both requests together, check `201` and `409` with the conflict response, and confirm that only one active booking was saved. |
+| AC-09 | UI | The owner saw their booking in My Bookings. | Check the displayed date, start time, and status, and verify with two accounts that each list excludes the other account's bookings. |
+| AC-10 | API | Manual exploration reported that a second account could not view or cancel another customer's booking. | Check both API actions by booking ID. Each should return the same `404` response used for a missing booking, and the owner's booking must remain active. |
+| AC-13 | API | After a manual time change, cancellation was rejected at and below the reported cutoff. The booking stayed active and the slot unavailable. | Control the server clock to check exactly 24 hours and just below it. Assert `409`, an active booking, and an unavailable slot after each rejection. |
