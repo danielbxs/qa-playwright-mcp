@@ -395,6 +395,18 @@ h1 {
   font-size: 0.85rem;
 }
 
+.password-toggle {
+  align-self: flex-start;
+  background: none;
+  border: 0;
+  color: #1b675d;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 650;
+  padding: 0.1rem 0;
+}
+
 .primary-button,
 .secondary-button {
   border-radius: 8px;

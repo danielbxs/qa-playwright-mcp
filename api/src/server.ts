@@ -52,6 +52,11 @@ app.post("/auth/register", async (req, res) => {
     return;
   }
 
+  if (!/^\p{L}[\p{L}\p{M}]*(?: \p{L}[\p{L}\p{M}]*)*$/u.test(name.trim())) {
+    res.status(400).json({ error: "Name can contain letters and spaces only." });
+    return;
+  }
+
   if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email.trim())) {
     res.status(400).json({ error: "Enter a valid email address." });
     return;
@@ -63,6 +68,11 @@ app.post("/auth/register", async (req, res) => {
     Array.from(password).length > 128
   ) {
     res.status(400).json({ error: "Password must be 8 to 128 characters." });
+    return;
+  }
+
+  if (password.trim() === "") {
+    res.status(400).json({ error: "Password must contain a non-space character." });
     return;
   }
 

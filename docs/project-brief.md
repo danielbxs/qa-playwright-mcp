@@ -12,7 +12,7 @@ This version does not include payments, email notifications, email verification,
 
 - Each slot has a date and start time, lasts 30 minutes, and can hold one active booking.
 - Appointments show date and time in the provider's configured time zone, which is named on the page. The 24-hour cancellation cutoff uses the actual time remaining, so the viewer's location does not change it.
-- An account requires a name, email address, and password. Email addresses must be unique; invalid or missing registration details do not create an account. Passwords must be 8 to 128 characters long. Spaces, letters, numbers, and symbols are allowed, with no required mix of character types.
+- An account requires a name, email address, and password. Names may contain letters and spaces. Email addresses must be unique; invalid or missing registration details do not create an account. Passwords must be 8 to 128 characters long and contain at least one non-space character. Spaces, letters, numbers, and symbols are allowed, with no required mix of character types.
 - A customer must be signed in to book or manage an appointment. The server associates each booking with the signed-in account and checks ownership before returning private booking details or accepting a cancellation request.
 - Passwords are hashed before storage, never saved as plain text. Login starts a session; logout ends it.
 - A booking succeeds only if the slot is still available when the server processes the request. If two customers request the same slot, at most one booking succeeds.

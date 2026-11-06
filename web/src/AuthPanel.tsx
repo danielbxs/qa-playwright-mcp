@@ -17,6 +17,7 @@ export function AuthPanel({ account, status, onAccountChange }: Props) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
 
@@ -137,6 +138,7 @@ export function AuthPanel({ account, status, onAccountChange }: Props) {
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                 />
+                <span className="field-hint">Letters and spaces only</span>
               </div>
             )}
             <div className="form-field">
@@ -153,13 +155,21 @@ export function AuthPanel({ account, status, onAccountChange }: Props) {
               <label htmlFor="account-password">Password</label>
               <input
                 id="account-password"
-                type="password"
+                  type={showPassword ? "text" : "password"}
                 autoComplete={mode === "register" ? "new-password" : "current-password"}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
               />
+                <button
+                  className="password-toggle"
+                  type="button"
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((shown) => !shown)}
+                >
+                  {showPassword ? "Hide password" : "Show password"}
+                </button>
               {mode === "register" && (
-                <span className="field-hint">8 to 128 characters</span>
+                  <span className="field-hint">8 to 128 characters, including a non-space character</span>
               )}
             </div>
             <button className="primary-button" type="submit" disabled={busy}>
