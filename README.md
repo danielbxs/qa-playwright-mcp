@@ -30,6 +30,7 @@ Open the URL printed by Vite. The UI sends requests through Vite's development p
 
 - [Requirements and risk assessment](docs/project-brief.md)
 - [Test strategy](docs/test-strategy.md)
+- [Test cases](docs/test-cases.md)
 - [Data model](docs/data-model.md)
 - [API contract](docs/api-contract.md)
 - [Technical design](docs/technical-design.md)
