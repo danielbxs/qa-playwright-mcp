@@ -45,6 +45,9 @@ The current evidence below comes from reported manual exploration. Reproducible 
 
 | Criterion | Planned check | Current evidence | Gap |
 | --- | --- | --- | --- |
+| AC-01 | UI | Manual exploration showed free and booked slots for a selected date, including their times and time zone. A date without seeded slots showed an empty-state message. | Use controlled slot data to check the selected date, start times, availability, and displayed time zone in a repeatable UI test. |
+| AC-02 | UI | A valid registration created an account without signing the customer in; the new credentials worked at sign-in. | Repeat the full registration and sign-in flow with a fresh account. Check the `201` response and confirm that no session exists before sign-in. |
+| AC-03 | UI | Manual attempts with missing or invalid details were rejected and showed error messages. | Check each invalid input separately, including duplicate email and password boundaries. Verify the relevant message and `400` or `409` response, that rejected new credentials cannot sign in, and that an existing account still works with its original password. |
 | AC-08 | API | One customer booked a slot. A second customer then received a conflict message, and the UI showed the slot as booked. | Simultaneous requests remain untested. Send both requests together, check `201` and `409` with the conflict response, and confirm that only one active booking was saved. |
 | AC-09 | UI | The owner saw their booking in My Bookings. | Check the displayed date, start time, and status, and verify with two accounts that each list excludes the other account's bookings. |
 | AC-10 | API | Manual exploration reported that a second account could not view or cancel another customer's booking. | Check both API actions by booking ID. Each should return the same `404` response used for a missing booking, and the owner's booking must remain active. |
