@@ -51,7 +51,18 @@ The current evidence below comes from reported manual exploration. Reproducible 
 | AC-04 | UI | A registered account signed in successfully and could open My Bookings. | Use controlled credentials to check the `200` response, the new session, and access to My Bookings after sign-in. |
 | AC-05 | UI | Manual attempts with a wrong password and an unknown email were rejected with a general error message. | Check both cases with a well-formed email address. Each should return `401` with the same message, create no session, and leave My Bookings inaccessible. Check malformed or missing input separately for `400`. |
 | AC-06 | UI | A signed-in account used Sign out and could no longer open My Bookings or book a slot through the UI. | Check the sign-out flow and `200` response, then reuse the old session cookie for `GET /bookings`. It must return `401` and reveal no booking data. |
+| AC-07 | UI | A signed-in customer booked an available slot. The page confirmed it, My Bookings listed it as booked, and another account saw the slot as booked. | With controlled account and slot data, check the `201` response, confirmation date and time, My Bookings entry, and unavailable slot after booking. |
 | AC-08 | API | One customer booked a slot. A second customer then received a conflict message, and the UI showed the slot as booked. | Simultaneous requests remain untested. Send both requests together, check `201` and `409` with the conflict response, and confirm that only one active booking was saved. |
 | AC-09 | UI | The owner saw their booking in My Bookings. | Check the displayed date, start time, and status, and verify with two accounts that each list excludes the other account's bookings. |
 | AC-10 | API | Manual exploration reported that a second account could not view or cancel another customer's booking. | Check both API actions by booking ID. Each should return the same `404` response used for a missing booking, and the owner's booking must remain active. |
+| AC-11 | UI | A booking starting more than 24 hours away was cancelled. The page confirmed cancellation, My Bookings retained it as cancelled, and the slot became available. | Use a controlled time more than 24 hours before the start. Check the cancellation response, confirmation, cancelled status, and released slot in a repeatable UI flow. |
+| AC-12 | UI | For a booking near the cutoff, the Cancel button was disabled, the notice appeared, and the booking stayed booked. | At exactly 24 hours and below, check that the button remains disabled, the notice explains the rule, no cancellation request is sent, and the booking and slot stay unchanged. |
 | AC-13 | API | After a manual time change, cancellation was rejected at and below the reported cutoff. The booking stayed active and the slot unavailable. | Control the server clock to check exactly 24 hours and just below it. Assert `409`, an active booking, and an unavailable slot after each rejection. |
+
+## Additional API Contract Checks
+
+The acceptance criteria above cover the main customer behavior. The API contract also needs checks for invalid or unauthorized requests:
+
+- `POST /bookings`: `400` for a missing or invalid slot ID, `401` without a session, `404` for an unknown slot, and `409` for a past slot. The already-booked `409` case is covered by AC-08.
+- `POST /bookings/{id}/cancel`: `401` without a session and `404` for a missing booking. AC-10 covers another customer's booking, and AC-13 covers the cutoff conflict.
+- `POST /auth/signout`: `401` when there is no valid session.
