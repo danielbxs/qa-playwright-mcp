@@ -1,6 +1,83 @@
 # Test Cases
 
-These cases are planned and have not been run. Actual results will be recorded after execution. Each case uses its own accounts and slot in an isolated test database. Request contexts are closed after each case, including when a check fails.
+These cases describe the main account and booking checks. Automated cases record the observed result and link to the test; planned cases are marked Not run. Each case uses its own data in the isolated test database. Request contexts created by a test are closed even when a check fails.
+
+## TC-02-01: Registration creates an account without starting a session
+
+- **Requirement:** AC-02; also checks the sign-in API used by AC-04.
+- **Type:** API
+- **Preconditions:** A signed-out request context and a valid name, unused email address, and valid password.
+
+**Steps to reproduce:**
+
+1. Submit `POST /auth/register` with the valid name, unused email address, and password.
+2. Verify the registration response has status `201`. Save the returned account details.
+3. Using the same request context, send `GET /auth/me` before signing in. Verify the response has status `401`.
+4. Submit `POST /auth/signin` with the registered email address and password. Verify the response has status `200`.
+5. Send `GET /auth/me` again. Verify the response has status `200` and its account details equal those returned by registration.
+6. Send `GET /bookings` using the signed-in context. Verify the response has status `200` and its bookings array is empty.
+
+**Expected results:** Registration returns `201` with the new account. `GET /auth/me` returns `401` before sign-in. Sign-in returns `200`; afterward `GET /auth/me` returns `200` with the same account. `GET /bookings` returns `200` with an empty bookings list.
+
+**Actual result:** Registration returned `201`; `GET /auth/me` returned `401` before sign-in; sign-in returned `200`; `GET /auth/me` then returned `200` with the registered account; `GET /bookings` returned `200` with an empty list. Verified by [auth-session.spec.ts](../api/tests/auth-session.spec.ts).
+
+## TC-06-01: Sign-out invalidates the current session
+
+- **Requirement:** AC-06
+- **Type:** API
+- **Preconditions:** A signed-out request context and a valid name, unused email address, and valid password.
+
+**Steps to reproduce:**
+
+1. From the original context, submit `POST /auth/register` with the valid account details. Verify the response has status `201`.
+2. From the same context, submit `POST /auth/signin` with that email address and password. Verify the response has status `200`.
+3. Save the original context's storage state after sign-in.
+4. Create a second request context from the saved state, using the same API base URL. Keep it separate from the original context.
+5. From the second context, send `GET /bookings` before sign-out. Verify the response has status `200`.
+6. From the original context, submit `POST /auth/signout`. Verify the response has status `200`.
+7. From the original context, send `GET /bookings` again. Verify the response has status `401`.
+8. From the second context, send `GET /bookings` with its copy of the old session. Verify the response has status `401`.
+9. Close the second context even if a request or check fails.
+
+**Expected results:** The copied session can access bookings before sign-out and receives `200`. Sign-out returns `200`. After sign-out, both the original context and the context holding the old cookie receive `401` for `GET /bookings`.
+
+**Actual result:** Registration returned `201` and sign-in returned `200`. The copied session accessed bookings with `200` before sign-out. Sign-out returned `200`; afterward, both the original and copied contexts received `401` from `GET /bookings`. Verified by [auth-session.spec.ts](../api/tests/auth-session.spec.ts).
+
+## TC-API-01: Signed-out customer cannot list bookings
+
+- **Requirement:** API contract for `GET /bookings`
+- **Type:** API
+- **Preconditions:** A request context with no signed-in session.
+
+**Steps to reproduce:**
+
+1. From the signed-out context, send `GET /bookings` without a session cookie.
+2. Verify the response has status `401`.
+3. Read the response body. Verify it equals `{ "error": "Sign in to view your bookings." }` and contains no booking details.
+
+**Expected results:** The response is `401` with `{ "error": "Sign in to view your bookings." }` and contains no booking details.
+
+**Actual result:** `GET /bookings` returned `401` and exactly `{ "error": "Sign in to view your bookings." }`. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).
+
+## TC-08-01: Two customers cannot book the same slot
+
+- **Requirement:** AC-08
+- **Type:** API
+- **Preconditions:** Customers A and B have separate signed-in request contexts and known account IDs. A future slot exists in the isolated test database with no bookings. Record its ID, start time, and provider date.
+
+**Steps to reproduce:**
+
+1. Request `GET /slots?date=YYYY-MM-DD` for the slot's provider date. Locate the recorded slot ID and confirm its start time and `available: true` value.
+2. From A's context, start `POST /bookings` with `{ "slotId": <recorded slot ID> }`.
+3. From B's context, start `POST /bookings` with the recorded slot ID before awaiting either booking response. Collect both responses after both requests have started.
+4. Identify the customer who received `201` and the customer who received `409`. Check the successful response's booking ID, slot ID, and `active` status. Check the conflict response's error message.
+5. Request `GET /bookings` from each customer's context. Check that only the customer who received `201` has the active booking for the recorded slot ID.
+6. Query the test database for bookings with the recorded slot ID. Check the number of rows, the saved status, and which customer owns the row.
+7. Request `GET /slots?date=YYYY-MM-DD` again. Locate the same slot ID and check its availability.
+
+**Expected results:** The two responses contain one `201` and one `409`, regardless of which customer wins. The `201` response contains a booking ID, the recorded slot ID, and `active` status. The `409` response is `{ "error": "This slot has already been booked." }`. Only the winning customer sees this booking in `GET /bookings`. The database contains exactly one booking row for the slot, owned by the winner and marked `active`. The slot changes from `available: true` to `available: false`.
+
+**Actual result:** Not run.
 
 ## TC-10-01: Another customer cannot view booking details
 
@@ -10,12 +87,13 @@ These cases are planned and have not been run. Actual results will be recorded a
 
 **Steps to reproduce:**
 
-1. As A, request `GET /bookings/{id}` for A's booking.
-2. As B, request the same booking ID.
-3. As B, request a booking ID that does not exist.
-4. As A, request the original booking again.
+1. Record A's booking ID, slot ID, start time, and `active` status.
+2. From A's context, request `GET /bookings/{id}` using the recorded booking ID. Check that the response matches A's booking.
+3. From B's context, request `GET /bookings/{id}` using the same booking ID. Record the status and response body.
+4. From B's context, request `GET /bookings/{id}` using a valid-format ID that does not exist. Compare its status and response body with B's request for A's booking.
+5. From A's context, request the original booking ID again. Check that its details and status have not changed.
 
-**Expected results:** A receives `200` and the original booking details in steps 1 and 4. B receives `404` and `Booking not found.` in steps 2 and 3. Both `404` responses are the same and include no booking details. A's booking is unchanged.
+**Expected results:** A receives `200` and the original booking details both before and after B's requests. B receives `404` and `{ "error": "Booking not found." }` for both A's booking and the missing booking. Both `404` responses are identical and include no booking details. A's booking is unchanged.
 
 **Actual result:** Not run.
 
@@ -27,10 +105,12 @@ These cases are planned and have not been run. Actual results will be recorded a
 
 **Steps to reproduce:**
 
-1. As B, request `POST /bookings/{id}/cancel` for A's booking.
-2. As B, request cancellation for a booking ID that does not exist.
-3. As A, request the original booking and its slot.
+1. Record A's active booking ID, slot ID, and start time. Confirm that the start is more than 24 hours in the future.
+2. From B's context, request `POST /bookings/{id}/cancel` using A's booking ID. Record the status and response body.
+3. From B's context, request `POST /bookings/{id}/cancel` using a valid-format booking ID that does not exist. Compare its status and response body with B's cancellation request for A's booking.
+4. From A's context, request `GET /bookings/{id}` using the original booking ID. Check its status and details.
+5. Request `GET /slots?date=YYYY-MM-DD` for the slot's provider date. Locate the recorded slot ID and check its availability.
 
-**Expected results:** B receives `404` and `Booking not found.` in steps 1 and 2. The responses are the same. A's booking remains active, and the slot remains unavailable in step 3.
+**Expected results:** B receives `404` and `{ "error": "Booking not found." }` for both cancellation requests. The responses are identical. A can still retrieve the booking with `200`, and it remains `active` with its original slot and start time. The slot remains unavailable.
 
 **Actual result:** Not run.
