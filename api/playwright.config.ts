@@ -5,7 +5,7 @@ const baseURL = "http://127.0.0.1:3001";
 export default defineConfig({
   testDir: "./tests",
   webServer: {
-    command: "npm run dev",
+    command: "npm run start:test",
     url: `${baseURL}/health`,
     reuseExistingServer: false,
     stdout: "pipe",

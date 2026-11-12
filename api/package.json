@@ -5,7 +5,8 @@
     "dev": "tsx watch src/server.ts",
     "seed": "tsx src/slots/seedSlots.ts",
     "typecheck": "tsc --noEmit",
-    "test:api": "playwright test"
+    "test:api": "playwright test",
+    "start:test": "tsx scripts/startTestServer.ts"
   },
   "type": "module",
   "dependencies": {
