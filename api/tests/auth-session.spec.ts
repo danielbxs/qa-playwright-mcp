@@ -1,12 +1,8 @@
 import { test, expect } from "@playwright/test";
-import { randomUUID } from "node:crypto";
+import { makeCredentials, registerAndSignIn } from "./helpers/auth.js";
 
 test("registration requires sign-in to start a session", async ({ request }) => {
-  const credentials = {
-    name: "Test Customer",
-    email: `qa_${randomUUID()}@example.test`,
-    password: `test-password123`,
-  };
+  const credentials = makeCredentials();
 
   const registrationResponse = await request.post("/auth/register", {
     data: credentials,
@@ -31,4 +27,33 @@ test("registration requires sign-in to start a session", async ({ request }) => 
   expect(bookingsResponse.status()).toBe(200);
   const { bookings } = await bookingsResponse.json();
   expect(bookings).toEqual([]);
+});
+
+test("sign out successfully invalidates the session", async ({
+  request,
+  playwright,
+}, testInfo) => {
+  await registerAndSignIn(request);
+
+  const oldSession = await request.storageState();
+  const oldSessionContext = await playwright.request.newContext({
+    baseURL: testInfo.project.use.baseURL,
+    storageState: oldSession,
+  });
+
+  try {
+    const beforeSignOut = await oldSessionContext.get("/bookings");
+    expect(beforeSignOut.status()).toBe(200);
+
+    const signOutResponse = await request.post("/auth/signout");
+    expect(signOutResponse.status()).toBe(200);
+
+    const originalAfterSignOut = await request.get("/bookings");
+    expect(originalAfterSignOut.status()).toBe(401);
+
+    const oldSessionAfterSignOut = await oldSessionContext.get("/bookings");
+    expect(oldSessionAfterSignOut.status()).toBe(401);
+  } finally {
+    await oldSessionContext.dispose();
+  }
 });
