@@ -28,3 +28,20 @@ export function createFutureSlot(): Slot {
     db.close();
   }
 }
+
+export function countBookingsForSlot(slotId: number): number {
+  const db = new DatabaseSync(new URL("../../data/playwright.sqlite", import.meta.url), {
+    timeout: 5000,
+  });
+  try {
+    const select = db.prepare("SELECT COUNT(*) AS total FROM bookings WHERE slot_id = ?");
+    const result = select.get(slotId);
+    if (result === undefined) {
+      throw new Error("Booking count query returned no rows.");
+    }
+
+    return Number(result.total);
+  } finally {
+    db.close();
+  }
+}

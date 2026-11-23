@@ -39,20 +39,20 @@ Time-based checks will use a fixed clock so they give the same result on every r
 
 ## Coverage
 
-All 13 acceptance criteria in the [requirements and risk assessment](./project-brief.md) have a planned check above. The automated checks and their data setup will be designed and written during the QA phase.
+All 13 acceptance criteria in the [requirements and risk assessment](./project-brief.md) have a planned check above. Automated checks and controlled data setup are being added during the QA phase.
 
-The current evidence below comes from reported manual exploration. Reproducible execution records and automated checks have not yet been added to the repository.
+The evidence below includes reported manual exploration and completed API tests. UI checks and remaining API checks are still planned.
 
 | Criterion | Planned check | Current evidence | Gap |
 | --- | --- | --- | --- |
 | AC-01 | UI | Manual exploration showed free and booked slots for a selected date, including their times and time zone. A date without seeded slots showed an empty-state message. | Use controlled slot data to check the selected date, start times, availability, and displayed time zone in a repeatable UI test. |
-| AC-02 | UI | A valid registration created an account without signing the customer in; the new credentials worked at sign-in. | Repeat the full registration and sign-in flow with a fresh account. Check the `201` response and confirm that no session exists before sign-in. |
+| AC-02 | UI | An API test registers a fresh account, checks `201` and no active session before sign-in, then signs in with the same credentials. | Automate the registration form and confirmation through the UI. |
 | AC-03 | UI | Manual attempts with missing or invalid details were rejected and showed error messages. | Check each invalid input separately, including duplicate email and password boundaries. Verify the relevant message and `400` or `409` response, that rejected new credentials cannot sign in, and that an existing account still works with its original password. |
-| AC-04 | UI | A registered account signed in successfully and could open My Bookings. | Use controlled credentials to check the `200` response, the new session, and access to My Bookings after sign-in. |
+| AC-04 | UI | An API test checks `200` for sign-in and confirms the new session can access My Bookings. Manual exploration covered the UI flow. | Automate sign-in and access to My Bookings through the UI. |
 | AC-05 | UI | Manual attempts with a wrong password and an unknown email were rejected with a general error message. | Check both cases with a well-formed email address. Each should return `401` with the same message, create no session, and leave My Bookings inaccessible. Check malformed or missing input separately for `400`. |
-| AC-06 | UI | A signed-in account used Sign out and could no longer open My Bookings or book a slot through the UI. | Check the sign-out flow and `200` response, then reuse the old session cookie for `GET /bookings`. It must return `401` and reveal no booking data. |
-| AC-07 | UI | A signed-in customer booked an available slot. The page confirmed it, My Bookings listed it as booked, and another account saw the slot as booked. | With controlled account and slot data, check the `201` response, confirmation date and time, My Bookings entry, and unavailable slot after booking. |
-| AC-08 | API | One customer booked a slot. A second customer then received a conflict message, and the UI showed the slot as booked. | Simultaneous requests remain untested. Send both requests together, check `201` and `409` with the conflict response, and confirm that only one active booking was saved. |
+| AC-06 | UI | An API test checks `200` for sign-out and `401` for both the cleared client and a separate client holding the old cookie. Manual exploration covered the UI control. | Automate the Sign out control and protected-page behavior through the UI. |
+| AC-07 | UI | An API test creates a controlled slot, checks `201` for booking, and confirms the new active booking appears in the customer's list. Manual exploration covered the UI confirmation. | Automate the UI confirmation, date and time, My Bookings entry, and unavailable slot. |
+| AC-08 | API | An API test starts both customers' requests before awaiting either response. It checks `201` and `409`, the conflict message, each customer's bookings list, one stored booking row, and the slot's availability change. | The requests are initiated together, but the test cannot force the server to process them at the exact same instant. UI conflict recovery remains an exploratory check. |
 | AC-09 | UI | The owner saw their booking in My Bookings. | Check the displayed date, start time, and status, and verify with two accounts that each list excludes the other account's bookings. |
 | AC-10 | API | Manual exploration reported that a second account could not view or cancel another customer's booking. | Check both API actions by booking ID. Each should return the same `404` response used for a missing booking, and the owner's booking must remain active. |
 | AC-11 | UI | A booking starting more than 24 hours away was cancelled. The page confirmed cancellation, My Bookings retained it as cancelled, and the slot became available. | Use a controlled time more than 24 hours before the start. Check the cancellation response, confirmation, cancelled status, and released slot in a repeatable UI flow. |

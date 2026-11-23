@@ -77,7 +77,7 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Expected results:** The two responses contain one `201` and one `409`, regardless of which customer wins. The `201` response contains a booking ID, the recorded slot ID, and `active` status. The `409` response is `{ "error": "This slot has already been booked." }`. Only the winning customer sees this booking in `GET /bookings`. The database contains exactly one booking row for the slot, owned by the winner and marked `active`. The slot changes from `available: true` to `available: false`.
 
-**Actual result:** Not run.
+**Actual result:** Two booking requests for the same slot returned `201` and `409`. The successful response contained an active booking; the conflict response was `{ "error": "This slot has already been booked." }`. The winner's bookings list contained that booking, the loser's list was empty, and the test database contained one booking row for the slot. The slot changed from available to unavailable. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).
 
 ## TC-10-01: Another customer cannot view booking details
 

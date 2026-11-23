@@ -10,7 +10,11 @@ export default defineConfig({
     reuseExistingServer: false,
     stdout: "pipe",
     stderr: "pipe",
-    env: { PORT: "3001", BOOKING_DB_PATH: "./data/playwright.sqlite" },
+    env: {
+      PORT: "3001",
+      BOOKING_DB_PATH: "./data/playwright.sqlite",
+      PROVIDER_TIME_ZONE: "UTC",
+    },
   },
   use: { baseURL },
   reporter: "line",
