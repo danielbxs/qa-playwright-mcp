@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 
-type Slot = { id: number; startsAtUtc: string };
+export type Slot = { id: number; startsAtUtc: string };
 
 export function createFutureSlot(): Slot {
   const db = new DatabaseSync(new URL("../../data/playwright.sqlite", import.meta.url), {
@@ -33,6 +33,7 @@ export function countBookingsForSlot(slotId: number): number {
   const db = new DatabaseSync(new URL("../../data/playwright.sqlite", import.meta.url), {
     timeout: 5000,
   });
+
   try {
     const select = db.prepare("SELECT COUNT(*) AS total FROM bookings WHERE slot_id = ?");
     const result = select.get(slotId);

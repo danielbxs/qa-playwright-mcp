@@ -59,6 +59,23 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Actual result:** `GET /bookings` returned `401` and exactly `{ "error": "Sign in to view your bookings." }`. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).
 
+## TC-API-02: Signed-in customer can book an available slot
+
+- **Requirement:** API contract for `POST /bookings`; supports AC-07. The customer-facing confirmation remains a UI check.
+- **Type:** API
+- **Preconditions:** A signed-in customer and a future slot with no active booking in the isolated test database. Record the slot ID and start time.
+
+**Steps to reproduce:**
+
+1. Submit `POST /bookings` from the signed-in customer's context with `{ "slotId": <recorded slot ID> }`.
+2. Verify the response has status `201` and contains a positive integer booking ID, the recorded slot ID, and `active` status.
+3. From the same context, request `GET /bookings`. Verify the response has status `200`.
+4. Check that the bookings list contains the created booking with the recorded slot ID and start time and `active` status.
+
+**Expected results:** The booking request returns `201` with an active booking for the selected slot. `GET /bookings` returns `200` and lists that booking with the correct start time.
+
+**Actual result:** Booking returned `201` with a positive integer ID, the selected slot ID, and `active` status. `GET /bookings` returned `200` and listed the booking with the recorded slot and start time. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).
+
 ## TC-08-01: Two customers cannot book the same slot
 
 - **Requirement:** AC-08
@@ -95,7 +112,7 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Expected results:** A receives `200` and the original booking details both before and after B's requests. B receives `404` and `{ "error": "Booking not found." }` for both A's booking and the missing booking. Both `404` responses are identical and include no booking details. A's booking is unchanged.
 
-**Actual result:** Not run.
+**Actual result:** A retrieved the active booking with `200`. B received `404` and `{ "error": "Booking not found." }` for both A's booking ID and a missing ID. A retrieved the same booking details after B's requests. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).
 
 ## TC-10-02: Another customer cannot cancel a booking
 
@@ -113,4 +130,4 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Expected results:** B receives `404` and `{ "error": "Booking not found." }` for both cancellation requests. The responses are identical. A can still retrieve the booking with `200`, and it remains `active` with its original slot and start time. The slot remains unavailable.
 
-**Actual result:** Not run.
+**Actual result:** B received `404` and `{ "error": "Booking not found." }` when attempting to cancel A's booking and when attempting to cancel a missing booking. A retrieved the same active booking details after B's requests. The booked slot remained unavailable. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).

@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { makeCredentials, registerAndSignIn } from "./helpers/auth.js";
 
-test("registration requires sign-in to start a session", async ({ request }) => {
+test("TC-02-01: registration creates an account without starting a session", async ({ request }) => {
+  // Creating an account with valid registration details
   const credentials = makeCredentials();
 
   const registrationResponse = await request.post("/auth/register", {
@@ -9,30 +10,35 @@ test("registration requires sign-in to start a session", async ({ request }) => 
   });
   expect(registrationResponse.status()).toBe(201);
 
+  // Checking that registration did not start a session
   const noSessionResponse = await request.get("/auth/me");
   expect(noSessionResponse.status()).toBe(401);
 
+  // Signing in with the new account
   const signInResponse = await request.post("/auth/signin", {
     data: { email: credentials.email, password: credentials.password },
   });
   expect(signInResponse.status()).toBe(200);
 
+  // Checking that the session belongs to the registered account
   const sessionResponse = await request.get("/auth/me");
   expect(sessionResponse.status()).toBe(200);
   const { account } = await sessionResponse.json();
   const registeredAccount = await registrationResponse.json();
   expect(account).toEqual(registeredAccount);
 
+  // Checking that the signed-in account can view its empty bookings list
   const bookingsResponse = await request.get("/bookings");
   expect(bookingsResponse.status()).toBe(200);
   const { bookings } = await bookingsResponse.json();
   expect(bookings).toEqual([]);
 });
 
-test("sign out successfully invalidates the session", async ({
+test("TC-06-01: sign out invalidates the current session", async ({
   request,
   playwright,
 }, testInfo) => {
+  // Signing in and copying the session into a second request context
   await registerAndSignIn(request);
 
   const oldSession = await request.storageState();
@@ -42,12 +48,15 @@ test("sign out successfully invalidates the session", async ({
   });
 
   try {
+    // Checking that the copied session can access bookings before sign-out
     const beforeSignOut = await oldSessionContext.get("/bookings");
     expect(beforeSignOut.status()).toBe(200);
 
+    // Signing out from the original context
     const signOutResponse = await request.post("/auth/signout");
     expect(signOutResponse.status()).toBe(200);
 
+    // Checking that neither the original nor the copied session can access bookings
     const originalAfterSignOut = await request.get("/bookings");
     expect(originalAfterSignOut.status()).toBe(401);
 
