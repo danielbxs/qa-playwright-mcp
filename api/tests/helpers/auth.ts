@@ -11,6 +11,19 @@ export function makeCredentials(): Credentials {
   };
 }
 
+export async function registerNewAccount(
+  request: APIRequestContext,
+): Promise<Credentials> {
+  const credentials = makeCredentials();
+
+  const registrationResponse = await request.post("/auth/register", {
+    data: credentials,
+  });
+  expect(registrationResponse.status()).toBe(201);
+
+  return credentials;
+}
+
 export async function registerAndSignIn(
   request: APIRequestContext,
 ): Promise<Credentials> {

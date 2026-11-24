@@ -21,6 +21,26 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Actual result:** Registration returned `201`; `GET /auth/me` returned `401` before sign-in; sign-in returned `200`; `GET /auth/me` then returned `200` with the registered account; `GET /bookings` returned `200` with an empty list. Verified by [auth-session.spec.ts](../api/tests/auth-session.spec.ts).
 
+## TC-04-01: Registered customer can sign in and open My Bookings
+
+- **Requirement:** AC-04
+- **Type:** UI
+- **Preconditions:** A newly registered account with valid credentials and no bookings. The browser has no signed-in session.
+
+**Steps to reproduce:**
+
+1. From a separate API request context, submit `POST /auth/register` with a valid name, unique email address, and password. Verify the response has status `201`. Save the email address and password for the UI steps.
+2. Open `/auth/signin` in the signed-out browser. Check that the Sign in heading, Email field, and Password field are visible.
+3. Enter the registered email address in the Email field and the saved password in the Password field.
+4. Submit the Sign in form. Check that the sign-in request succeeds with status `200`.
+5. Check that the browser opens the Appointments page at `/` and that the main navigation shows My Bookings.
+6. Use the My Bookings link in the main navigation to open `/bookings`.
+7. Check that the My Bookings heading and `You have no bookings yet.` message are visible.
+
+**Expected results:** The account setup succeeds with `201`. The UI sign-in request returns `200`, the customer reaches the Appointments page, and My Bookings becomes available in the navigation. The customer can open My Bookings and sees an empty list because no booking was created.
+
+**Actual result:** Registration returned `201`. The browser sign-in request returned `200` and opened the Appointments page at `/`. My Bookings appeared in the navigation and opened `/bookings`, where the My Bookings heading and `You have no bookings yet.` message were visible. Verified by [signin.spec.ts](../api/tests/ui/signin.spec.ts).
+
 ## TC-06-01: Sign-out invalidates the current session
 
 - **Requirement:** AC-06

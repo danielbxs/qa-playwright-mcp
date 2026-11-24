@@ -6,7 +6,8 @@
     "seed": "tsx src/slots/seedSlots.ts",
     "typecheck": "tsc --noEmit",
     "test:api": "playwright test",
-    "start:test": "tsx scripts/startTestServer.ts"
+    "start:test": "tsx scripts/startTestServer.ts",
+    "test:ui": "playwright test --config=playwright.ui.config.ts"
   },
   "type": "module",
   "dependencies": {

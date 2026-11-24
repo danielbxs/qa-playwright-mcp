@@ -18,4 +18,5 @@ export default defineConfig({
   },
   use: { baseURL },
   reporter: "line",
+  testIgnore: ["**/ui/**"],
 });
