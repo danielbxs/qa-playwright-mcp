@@ -63,6 +63,28 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Actual result:** Registration returned `201` and sign-in returned `200`. The copied session accessed bookings with `200` before sign-out. Sign-out returned `200`; afterward, both the original and copied contexts received `401` from `GET /bookings`. Verified by [auth-session.spec.ts](../api/tests/auth-session.spec.ts).
 
+## TC-06-02: Signed-out customer cannot revisit bookings
+
+- **Requirement:** AC-06
+- **Type:** UI
+- **Preconditions:** An isolated test database and a browser with no signed-in session. A separate API request context can create an account, a future slot, and an active booking for that account.
+
+**Steps to reproduce:**
+
+1. Create a separate API request context. Register a new account and verify that registration returns `201`.
+2. Sign in through the API context and verify that sign-in returns `200`. Create a future slot, book it for that account, and verify that booking returns `201`. Save the booking ID and account credentials.
+3. Open `/auth/signin` in the browser. Enter the saved credentials and submit the form. Verify that the browser sign-in request returns `200`.
+4. Open My Bookings from the main navigation. Verify that `/bookings` displays the active booking and a link to `/bookings/{id}` for the saved booking ID. Verify that the booking list request returns `200`.
+5. Open Account from the main navigation. Verify that the Sign out button is visible and enabled.
+6. Click Sign out. Verify that `POST /api/auth/signout` returns `200`, the browser opens `/auth/signin`, and `You have signed out.` appears.
+7. Press the browser's Back button once. Verify that the browser returns to `/bookings`, shows `Sign in required`, and displays a Sign in link to `/auth/signin`. Verify that the booking details and My Bookings heading are absent.
+8. Open `/bookings/{id}` directly using the saved booking ID. Verify that the same sign-in requirement appears and no booking details are shown.
+9. Close the API request context even if a check fails.
+
+**Expected results:** The signed-in customer can view the active booking. Sign-out returns `200`. After sign-out, both Back and direct navigation to the booking URL show the sign-in requirement without revealing booking details. TC-06-01 separately checks that the old session cookie cannot access the bookings API.
+
+**Actual result:** Registration returned `201`; API and browser sign-in returned `200`; booking creation returned `201`. My Bookings returned `200` and showed the active booking as Booked. Sign-out returned `200` and opened `/auth/signin` with `You have signed out.` Back returned to `/bookings`, where `Sign in required` and a link to `/auth/signin` appeared without the booking. Direct navigation to the booking detail URL showed the same sign-in requirement without booking details. Verified by [signout.spec.ts](../api/tests/ui/signout.spec.ts).
+
 ## TC-API-01: Signed-out customer cannot list bookings
 
 - **Requirement:** API contract for `GET /bookings`
