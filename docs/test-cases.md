@@ -138,6 +138,28 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Actual result:** Two booking requests for the same slot returned `201` and `409`. The successful response contained an active booking; the conflict response was `{ "error": "This slot has already been booked." }`. The winner's bookings list contained that booking, the loser's list was empty, and the test database contained one booking row for the slot. The slot changed from available to unavailable. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).
 
+## TC-08-02: Customer recovers after a stale slot conflicts
+
+- **Requirement:** AC-08
+- **Type:** UI
+- **Preconditions:** Two valid accounts and two available future slots. Customers A and B use separate browser contexts with separate signed-in sessions. Record each slot's ID, provider date, and start time.
+
+**Steps to reproduce:**
+
+1. Register Customers A and B with different email addresses. Create two available future slots. Save the account credentials and each slot's ID, provider date, and start time.
+2. Open separate browser contexts for A and B. Sign in through each browser page and verify that each sign-in request returns `200`.
+3. In both pages, select the first slot's provider date. Locate the first slot by its recorded slot ID and verify that it shows the expected start time, Available, and a Book button in both pages.
+4. In A's page, click Book for the first slot. Verify that `POST /api/bookings` returns `201`, the page confirms the selected date and time, and the first slot changes to Booked.
+5. Without refreshing B's page, verify that B still sees the first slot as Available with a Book button. Click that button and verify that `POST /api/bookings` returns `409`.
+6. In B's page, verify that `This slot has already been booked.` appears and the first slot changes to Booked with no Book button.
+7. In B's page, select the second slot's provider date and confirm that slot is Available. Click its Book button. Verify that `POST /api/bookings` returns `201`, the page confirms the second slot's date and time, and that slot changes to Booked.
+8. Open My Bookings in both contexts. Verify that A sees only the first booking as Booked and B sees only the second booking as Booked.
+9. Close both browser contexts and any setup request context even if a check fails.
+
+**Expected results:** A books the first slot with `201`. B's attempt from a stale page returns `409` and shows a clear conflict message. B can book the second slot with `201` without reloading. Each customer sees only their own active booking. TC-08-01 separately checks the competing API requests and stored booking count for the contested slot.
+
+**Actual result:** Both signed-in browser contexts initially showed the first slot as Available. A booked it with `201` and saw confirmation. B's still-open page continued to show Book, but B's request returned `409` and the page showed `This slot has already been booked.` The first slot then appeared as Booked. B booked the second slot with `201` and saw confirmation. Each My Bookings list contained one Booked entry for that customer's successful booking. Verified by [booking-conflict.spec.ts](../api/tests/ui/booking-conflict.spec.ts).
+
 ## TC-10-01: Another customer cannot view booking details
 
 - **Requirement:** AC-10

@@ -16,7 +16,7 @@ export function SlotCard({ slot, timeZone, canBook, bookingSlotId, onBook }: Pro
   }).format(new Date(slot.startsAtUtc));
 
   return (
-    <li className="slot-card">
+    <li className="slot-card" data-testid={`slot-${slot.id}`}>
       <div className="slot-meta">
         <span className="slot-time">{time}</span>
         <span className={slot.available ? "slot-status available" : "slot-status unavailable"}>
