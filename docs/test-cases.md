@@ -2,6 +2,24 @@
 
 These cases describe the main account and booking checks. Automated cases record the observed result and link to the test; planned cases are marked Not run. Each case uses its own data in the isolated test database. Request contexts created by a test are closed even when a check fails.
 
+## TC-01-01: Visitor sees an available slot
+
+- **Requirement:** AC-01
+- **Type:** UI
+- **Preconditions:** A signed-out browser and one available future slot in the isolated test database. Record the slot ID and UTC start time.
+
+**Steps to reproduce:**
+
+1. Create an available future slot. Save its ID, UTC date, and start time.
+2. Open the Appointments page at `/` without signing in.
+3. Enter the slot's UTC date in the Date field. Verify that the field shows the selected date.
+4. Locate the slot card using the saved slot ID. Verify that it displays the expected start time and Available label.
+5. Verify that the appointment list displays `Time zone: UTC`.
+
+**Expected results:** The signed-out visitor can select the date and see the available slot at the correct start time. The page identifies UTC as the provider time zone.
+
+**Actual result:** The signed-out browser selected the slot's UTC date. The slot card displayed the expected start time and Available label, and the appointment list displayed `Time zone: UTC`. Verified by [slots.spec.ts](../api/tests/ui/slots.spec.ts).
+
 ## TC-02-01: Registration creates an account without starting a session
 
 - **Requirement:** AC-02; also checks the sign-in API used by AC-04.
