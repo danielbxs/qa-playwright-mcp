@@ -20,6 +20,25 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Actual result:** The signed-out browser selected the slot's UTC date. The slot card displayed the expected start time and Available label, and the appointment list displayed `Time zone: UTC`. Verified by [slots.spec.ts](../api/tests/ui/slots.spec.ts).
 
+## TC-01-02: Visitor sees a booked slot
+
+- **Requirement:** AC-01
+- **Type:** UI
+- **Preconditions:** A signed-out browser and a separate signed-in API request context. The account owns one active booking for a future slot in the isolated test database. Record the slot ID and UTC start time.
+
+**Steps to reproduce:**
+
+1. Create an API request context for the test API. Register and sign in a new account in that context.
+2. Create a future slot and book it using the signed-in API context. Save the slot ID, UTC date, and start time.
+3. Open the Appointments page at `/` in the separate browser without signing in.
+4. Enter the booked slot's UTC date in the Date field. Verify that the field shows the selected date.
+5. Locate the slot card using the saved slot ID. Verify that it displays the expected start time and Booked label.
+6. Verify that the appointment list displays `Time zone: UTC`.
+
+**Expected results:** The signed-out visitor can select the date and see the booked slot at the correct start time. The card identifies the slot as Booked, and the page identifies UTC as the provider time zone.
+
+**Actual result:** The signed-out browser selected the booked slot's UTC date. The slot card displayed the expected start time and Booked label, and the appointment list displayed `Time zone: UTC`. Verified by [slots.spec.ts](../api/tests/ui/slots.spec.ts).
+
 ## TC-02-01: Registration creates an account without starting a session
 
 - **Requirement:** AC-02; also checks the sign-in API used by AC-04.
