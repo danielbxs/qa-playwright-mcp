@@ -31,7 +31,7 @@ export function BookingCard({
   }).format(new Date(booking.startsAtUtc));
 
   return (
-    <li className="my-booking-card">
+    <li className="my-booking-card" data-testid={`booking-${booking.id}`}>
       <div>
         <strong>
           <Link to={`/bookings/${booking.id}`}>Appointment #{booking.id}</Link>

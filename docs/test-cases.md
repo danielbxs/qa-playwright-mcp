@@ -233,6 +233,25 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Actual result:** B received `404` and `{ "error": "Booking not found." }` when attempting to cancel A's booking and when attempting to cancel a missing booking. A retrieved the same active booking details after B's requests. The booked slot remained unavailable. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).
 
+## TC-11-01: Customer cancels a booking before the 24-hour cutoff
+
+- **Requirement:** AC-11
+- **Type:** UI
+- **Preconditions:** A customer owns an active booking for a slot starting more than 24 hours in the future. The account and slot are in the isolated test database. Record the account credentials, booking ID, slot ID, and UTC start time.
+
+**Steps to reproduce:**
+
+1. In a separate API request context, register and sign in a new account. Create an active booking for a slot more than 24 hours away. Save the account credentials, booking ID, slot ID, and UTC start time.
+2. Sign in through the browser using the saved credentials. Open My Bookings at `/bookings`.
+3. Locate the card for the saved booking ID. Verify that it shows Booked and that Cancel booking is enabled.
+4. Click Cancel booking. Verify that the confirmation prompt appears, then click Confirm cancellation.
+5. Verify that `POST /api/bookings/{id}/cancel` returns `200`, the page shows `Your booking has been cancelled.`, and the same booking card shows Cancelled.
+6. Open the Appointments page at `/`. Enter the slot's UTC date in the Date field and locate its card using the saved slot ID. Verify that it shows Available and an enabled Book button.
+
+**Expected results:** The customer can confirm cancellation because the appointment is more than 24 hours away. The API returns `200`, My Bookings retains the booking with Cancelled status and shows a confirmation notice, and the released slot becomes available to book again.
+
+**Actual result:** The customer confirmed cancellation. The request returned `200`, My Bookings showed the success notice and retained the booking with Cancelled status, and the released slot displayed Available with an enabled Book button. Verified by [cancellation.spec.ts](../api/tests/ui/cancellation.spec.ts).
+
 ## TC-13-01: Cancellation is rejected at and below the 24-hour cutoff
 
 - **Requirement:** AC-13
