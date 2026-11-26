@@ -44,3 +44,17 @@ export async function createActiveBooking(
 
   return { slot, booking, bookingDetails };
 }
+
+export async function checkIfBookingIsActive(
+  request: APIRequestContext,
+  bookingId: number,
+  slotId: number,
+  slotStartTime: string,
+) {
+  const checkBookingResponse = await request.get(`/bookings/${bookingId}`);
+  expect(checkBookingResponse.status()).toBe(200);
+  const bookingDetails = await checkBookingResponse.json();
+  expect(bookingDetails.status).toBe("active");
+  expect(bookingDetails.slotId).toBe(slotId);
+  expect(bookingDetails.startsAtUtc).toBe(slotStartTime);
+}

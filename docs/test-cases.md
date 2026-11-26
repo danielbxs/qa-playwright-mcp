@@ -232,3 +232,22 @@ These cases describe the main account and booking checks. Automated cases record
 **Expected results:** B receives `404` and `{ "error": "Booking not found." }` for both cancellation requests. The responses are identical. A can still retrieve the booking with `200`, and it remains `active` with its original slot and start time. The slot remains unavailable.
 
 **Actual result:** B received `404` and `{ "error": "Booking not found." }` when attempting to cancel A's booking and when attempting to cancel a missing booking. A retrieved the same active booking details after B's requests. The booked slot remained unavailable. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).
+
+## TC-13-01: Cancellation is rejected at and below the 24-hour cutoff
+
+- **Requirement:** AC-13
+- **Type:** API
+- **Preconditions:** A signed-in customer owns an active future booking in the isolated test database. Record the booking ID, slot ID, and UTC start time. The test server accepts a controlled time for cancellation requests.
+
+**Steps to reproduce:**
+
+1. Register and sign in a new account. Create an active future booking and save its booking ID, slot ID, and UTC start time.
+2. Set the cancellation request's test time to exactly 24 hours before the slot starts. Submit `POST /bookings/{id}/cancel` using the booking ID.
+3. Verify that the response has status `409` and `{ "error": "Bookings require more than 24 hours' cancellation notice." }`.
+4. Request `GET /bookings/{id}` as the owner. Verify status `200` and that the booking still has `active` status and its original slot and start time.
+5. Request `GET /slots?date=YYYY-MM-DD` for the slot's UTC date. Locate the saved slot ID and verify that `available` is `false`.
+6. Set the cancellation request's test time to one millisecond after the exact 24-hour cutoff. Submit `POST /bookings/{id}/cancel` again and repeat the response, booking, and slot checks.
+
+**Expected results:** Both cancellation requests return `409` with `{ "error": "Bookings require more than 24 hours' cancellation notice." }`. After each request, the booking remains active with its original slot and start time, and the slot remains unavailable.
+
+**Actual result:** Cancellation returned `409` with the expected notice error at exactly 24 hours and one millisecond inside the cutoff. After each attempt, the owner's booking remained active with its original slot and start time, and the slot remained unavailable. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).

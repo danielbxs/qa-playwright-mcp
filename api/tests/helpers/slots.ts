@@ -1,6 +1,8 @@
+import { expect, type APIRequestContext } from "@playwright/test";
 import { DatabaseSync } from "node:sqlite";
 
 export type Slot = { id: number; startsAtUtc: string };
+type ApiSlot = { id: number; startsAtUtc: string; available: boolean };
 
 export function createFutureSlot(): Slot {
   const db = new DatabaseSync(new URL("../../data/playwright.sqlite", import.meta.url), {
@@ -45,4 +47,21 @@ export function countBookingsForSlot(slotId: number): number {
   } finally {
     db.close();
   }
+}
+
+export async function checkSlotStatus(
+  request: APIRequestContext,
+  slot: Slot,
+  isAvailable: boolean,
+) {
+  const slotDate = slot.startsAtUtc.slice(0, 10);
+  const checkSlotResponse = await request.get(`/slots?date=${slotDate}`);
+  expect(checkSlotResponse.status()).toBe(200);
+  const slotDetails = (await checkSlotResponse.json()) as { slots: ApiSlot[] };
+  const foundSlot = slotDetails.slots.find((s) => s.id === slot.id);
+  expect(foundSlot).toEqual({
+    id: slot.id,
+    startsAtUtc: slot.startsAtUtc,
+    available: isAvailable,
+  });
 }

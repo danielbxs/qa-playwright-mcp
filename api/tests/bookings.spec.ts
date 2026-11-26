@@ -1,8 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { registerAndSignIn } from "./helpers/auth.js";
-import { countBookingsForSlot, createFutureSlot } from "./helpers/slots.js";
-import { createActiveBooking } from "./helpers/bookings.js";
-type ApiSlot = { id: number; startsAtUtc: string; available: boolean };
+import {
+  checkSlotStatus,
+  countBookingsForSlot,
+  createFutureSlot,
+} from "./helpers/slots.js";
+import { checkIfBookingIsActive, createActiveBooking } from "./helpers/bookings.js";
+import { addMilliseconds, subHours } from "date-fns";
 
 test("TC-API-01: signed-out customer cannot list bookings", async ({ request }) => {
   // Attempting to view bookings without signing in
@@ -60,18 +64,9 @@ test("TC-08-01: two customers cannot book the same slot", async ({
     await registerAndSignIn(contextB);
 
     const slot = createFutureSlot();
-    const slotDate = slot.startsAtUtc.slice(0, 10);
 
     // Checking that the slot is available before either customer books it
-    const unbookedSlotResponse = await request.get(`/slots?date=${slotDate}`);
-    expect(unbookedSlotResponse.status()).toBe(200);
-    const beforeData = (await unbookedSlotResponse.json()) as { slots: ApiSlot[] };
-    const unbookedSlot = beforeData.slots.find((s) => s.id === slot.id);
-    expect(unbookedSlot).toEqual({
-      id: slot.id,
-      startsAtUtc: slot.startsAtUtc,
-      available: true,
-    });
+    await checkSlotStatus(request, slot, true);
 
     // Sending both booking requests before waiting for their responses
     const requestA = contextA.post("/bookings", { data: { slotId: slot.id } });
@@ -117,16 +112,7 @@ test("TC-08-01: two customers cannot book the same slot", async ({
 
     // Checking that only one booking was stored and the slot became unavailable
     expect(countBookingsForSlot(slot.id)).toBe(1);
-
-    const bookedSlotResponse = await request.get(`/slots?date=${slotDate}`);
-    expect(bookedSlotResponse.status()).toBe(200);
-    const afterData = (await bookedSlotResponse.json()) as { slots: ApiSlot[] };
-    const bookedSlot = afterData.slots.find((s) => s.id === slot.id);
-    expect(bookedSlot).toEqual({
-      id: slot.id,
-      startsAtUtc: slot.startsAtUtc,
-      available: false,
-    });
+    await checkSlotStatus(request, slot, false);
   } finally {
     await contextB.dispose();
   }
@@ -212,15 +198,52 @@ test("TC-10-02: another customer cannot cancel a booking", async ({
     expect(unchangedBookingDetails).toEqual(bookingDetails);
 
     // Ensure the slot which was booked remains unavailable
-    const slotDate = slot.startsAtUtc.slice(0, 10);
-    const unavailableSlotResponse = await request.get(`/slots?date=${slotDate}`);
-    expect(unavailableSlotResponse.status()).toBe(200);
-    const unavailableSlotDetails = (await unavailableSlotResponse.json()) as {
-      slots: ApiSlot[];
-    };
-    const unavailableSlot = unavailableSlotDetails.slots.find((s) => s.id === slot.id);
-    expect(unavailableSlot?.available).toBe(false);
+    await checkSlotStatus(request, slot, false);
   } finally {
     await contextB.dispose();
   }
+});
+
+test("TC-13-01: Cancellation is rejected at and below the 24-hour cutoff", async ({
+  request,
+}) => {
+  // Registering, signing in, and creating an active booking
+  await registerAndSignIn(request);
+  const { slot, booking } = await createActiveBooking(request);
+
+  // Getting the start time, and calculating timestamp for exactly 24h before the booking start time
+  const startMs = new Date(slot.startsAtUtc).getTime();
+  const exactly24HoursBefore = subHours(startMs, 24);
+
+  // Ensuring cancellation fails at exactly 24h
+  const exactCancellationResponse = await request.post(`/bookings/${booking.id}/cancel`, {
+    headers: { "x-test-now": exactly24HoursBefore.toISOString() },
+  });
+  expect(exactCancellationResponse.status()).toBe(409);
+  expect(await exactCancellationResponse.json()).toEqual({
+    error: "Bookings require more than 24 hours' cancellation notice.",
+  });
+
+  // Checking if booking is active
+  await checkIfBookingIsActive(request, booking.id, slot.id, slot.startsAtUtc);
+
+  // Checking if slot remains unavailable
+  await checkSlotStatus(request, slot, false);
+
+  // Ensuring cancellation fails after 24h
+  const oneMillisecondInsideCutoff = addMilliseconds(exactly24HoursBefore, 1);
+
+  const afterCancellationResponse = await request.post(`/bookings/${booking.id}/cancel`, {
+    headers: { "x-test-now": oneMillisecondInsideCutoff.toISOString() },
+  });
+  expect(afterCancellationResponse.status()).toBe(409);
+  expect(await afterCancellationResponse.json()).toEqual({
+    error: "Bookings require more than 24 hours' cancellation notice.",
+  });
+
+  // Checking if booking is active
+  await checkIfBookingIsActive(request, booking.id, slot.id, slot.startsAtUtc);
+
+  // Checking if slot remains unavailable
+  await checkSlotStatus(request, slot, false);
 });
