@@ -16,9 +16,8 @@ type ActiveBooking = {
 
 export async function createActiveBooking(
   request: APIRequestContext,
+  slot: Slot = createFutureSlot(),
 ): Promise<ActiveBooking> {
-  const slot = createFutureSlot();
-
   const createBookingResponse = await request.post("/bookings", {
     data: { slotId: slot.id },
   });

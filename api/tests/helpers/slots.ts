@@ -4,19 +4,33 @@ import { DatabaseSync } from "node:sqlite";
 export type Slot = { id: number; startsAtUtc: string };
 type ApiSlot = { id: number; startsAtUtc: string; available: boolean };
 
-export function createFutureSlot(): Slot {
+type SlotWindow = { earliestHoursAhead: number; latestHoursAhead: number };
+
+export function createFutureSlot(
+  window: SlotWindow = { earliestHoursAhead: 7 * 24, latestHoursAhead: 7 * 24 + 100 },
+): Slot {
+  if (
+    !Number.isFinite(window.earliestHoursAhead) ||
+    !Number.isFinite(window.latestHoursAhead) ||
+    window.earliestHoursAhead <= 0 ||
+    window.latestHoursAhead <= window.earliestHoursAhead
+  ) {
+    throw new Error("Invalid future slot time window.");
+  }
+
   const db = new DatabaseSync(new URL("../../data/playwright.sqlite", import.meta.url), {
     timeout: 5000,
   });
 
   try {
     const hourMs = 60 * 60 * 1000;
-    const sevenDaysMs = 7 * 24 * hourMs;
-    const firstHourMs = Math.ceil((Date.now() + sevenDaysMs) / hourMs) * hourMs;
+    const nowMs = Date.now();
+    const firstHourMs = Math.ceil((nowMs + window.earliestHoursAhead * hourMs) / hourMs) * hourMs;
+    const latestHourMs = nowMs + window.latestHoursAhead * hourMs;
     const insert = db.prepare("INSERT OR IGNORE INTO slots (starts_at_utc) VALUES (?)");
 
-    for (let hourOffset = 0; hourOffset < 100; hourOffset++) {
-      const startsAtUtc = new Date(firstHourMs + hourOffset * hourMs).toISOString();
+    for (let candidateMs = firstHourMs; candidateMs < latestHourMs; candidateMs += hourMs) {
+      const startsAtUtc = new Date(candidateMs).toISOString();
 
       const result = insert.run(startsAtUtc);
 

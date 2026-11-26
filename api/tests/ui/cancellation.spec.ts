@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { registerAndSignIn } from "../helpers/auth.js";
 import { createActiveBooking } from "../helpers/bookings.js";
 import { pageSignIn } from "../helpers/ui.js";
+import { createFutureSlot } from "../helpers/slots.js";
 
 test("TC-11-01: Customer cancels a booking before the 24-hour cutoff", async ({
   page,
@@ -71,6 +72,50 @@ test("TC-11-01: Customer cancels a booking before the 24-hour cutoff", async ({
     const bookSlotButton = slotCard.getByRole("button", { name: "Book" });
     await expect(bookSlotButton).toBeVisible();
     await expect(bookSlotButton).toBeEnabled();
+  } finally {
+    await apiContext.dispose();
+  }
+});
+
+test("TC-12-01: Customer sees why cancellation is blocked inside 24 hours", async ({
+  page,
+  playwright,
+}) => {
+  const apiContext = await playwright.request.newContext({
+    baseURL: "http://127.0.0.1:3001",
+  });
+
+  try {
+    // Preparing an active booking inside the 24-hour cancellation window
+    const { email, password } = await registerAndSignIn(apiContext);
+    const nearSlot = createFutureSlot({ earliestHoursAhead: 6, latestHoursAhead: 18 });
+    const { slot, booking } = await createActiveBooking(apiContext, nearSlot);
+
+    // Signing in through the browser and opening My Bookings
+    await pageSignIn(page, email, password);
+    await page.goto("/bookings");
+
+    // Checking the booking is active but cancellation is disabled
+    const bookingCard = page.getByTestId(`booking-${booking.id}`);
+    await expect(bookingCard.locator(".booking-status")).toHaveText("Booked");
+    const cancelButton = bookingCard.getByRole("button", { name: "Cancel booking" });
+    await expect(cancelButton).toBeDisabled();
+
+    // Checking the explanation for the disabled action
+    const cancellationRule = bookingCard.getByText(
+      "Bookings can only be cancelled with more than 24 hours' notice.",
+      { exact: true },
+    );
+    await expect(cancellationRule).toBeVisible();
+
+    // Checking the booked slot is still unavailable on the Appointments page
+    await page.goto("/");
+    const dateField = page.getByLabel("Date");
+    const slotDate = slot.startsAtUtc.slice(0, 10);
+    await dateField.fill(slotDate);
+    const slotCard = page.getByTestId(`slot-${slot.id}`);
+    await expect(slotCard.locator(".slot-status")).toHaveText("Booked");
+    await expect(slotCard.getByRole("button", { name: "Book" })).not.toBeVisible();
   } finally {
     await apiContext.dispose();
   }

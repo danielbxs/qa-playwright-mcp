@@ -252,6 +252,24 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Actual result:** The customer confirmed cancellation. The request returned `200`, My Bookings showed the success notice and retained the booking with Cancelled status, and the released slot displayed Available with an enabled Book button. Verified by [cancellation.spec.ts](../api/tests/ui/cancellation.spec.ts).
 
+## TC-12-01: Customer sees why cancellation is blocked inside 24 hours
+
+- **Requirement:** AC-12
+- **Type:** UI
+- **Preconditions:** A signed-in customer owns an active booking for a slot starting several hours from now, inside the 24-hour cancellation cutoff. Record the account credentials, booking ID, slot ID, and UTC start time.
+
+**Steps to reproduce:**
+
+1. In a separate API request context, register and sign in a new account. Create a slot starting several hours from now and book it. Verify that booking succeeds and save the account credentials, booking ID, slot ID, and UTC start time.
+2. Sign in through the browser using the saved credentials. Open My Bookings at `/bookings`.
+3. Locate the card for the saved booking ID. Verify that it shows Booked and that Cancel booking is disabled.
+4. Verify that the card displays `Bookings can only be cancelled with more than 24 hours' notice.`
+5. Open the Appointments page at `/`. Enter the slot's UTC date in the Date field and locate its card using the saved slot ID. Verify that it shows Booked and has no Book button.
+
+**Expected results:** My Bookings keeps the appointment as Booked, disables cancellation, and explains the 24-hour rule. The slot remains unavailable to book.
+
+**Actual result:** My Bookings showed the active booking as Booked, disabled Cancel booking, and displayed the 24-hour notice. The corresponding slot remained Booked and had no Book button on the Appointments page. Verified by [cancellation.spec.ts](../api/tests/ui/cancellation.spec.ts).
+
 ## TC-13-01: Cancellation is rejected at and below the 24-hour cutoff
 
 - **Requirement:** AC-13
