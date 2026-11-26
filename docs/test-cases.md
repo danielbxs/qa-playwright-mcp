@@ -155,6 +155,25 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Actual result:** Booking returned `201` with a positive integer ID, the selected slot ID, and `active` status. `GET /bookings` returned `200` and listed the booking with the recorded slot and start time. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).
 
+## TC-07-01: Customer books an available slot
+
+- **Requirement:** AC-07
+- **Type:** UI
+- **Preconditions:** A newly registered account, a signed-out browser, and one available future slot in the isolated test database. Record the account credentials, slot ID, and UTC start time.
+
+**Steps to reproduce:**
+
+1. In a separate API request context, register a new account and verify that registration returns `201`. Create an available future slot. Save the account credentials, slot ID, UTC date, and start time.
+2. Sign in through the browser using the saved credentials. Open the Appointments page at `/`.
+3. Enter the slot's UTC date in the Date field. Locate its card using the saved slot ID. Verify that it shows the expected start time, Available status, and an enabled Book button.
+4. Click Book and verify that `POST /api/bookings` returns `201`. Save the returned booking ID and verify that the response refers to the selected slot.
+5. Verify that the confirmation notice shows the selected date and time and offers a See your bookings link. Verify that the slot card now shows Booked and has no Book button.
+6. Follow See your bookings to `/bookings`. Locate the card using the saved booking ID. Verify that it shows the correct appointment date and time and Booked status.
+
+**Expected results:** Booking returns `201` for the selected slot. The page confirms the selected date and time, the slot becomes unavailable, and My Bookings lists the new booking with the correct date, time, and status.
+
+**Actual result:** The browser booked the selected slot with `201`. The page confirmed its date and time, changed the slot to Booked, and offered a link to My Bookings. The new booking appeared there with the expected date, time, and Booked status. Verified by [bookings.spec.ts](../api/tests/ui/bookings.spec.ts).
+
 ## TC-08-01: Two customers cannot book the same slot
 
 - **Requirement:** AC-08

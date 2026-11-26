@@ -5,6 +5,7 @@ mkdirSync(new URL("../data/", import.meta.url), { recursive: true });
 
 export const db = new DatabaseSync(
   process.env.BOOKING_DB_PATH ?? new URL("../data/booking.sqlite", import.meta.url),
+  { timeout: 5000 },
 );
 db.exec("PRAGMA foreign_keys = ON");
 

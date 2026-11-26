@@ -36,7 +36,7 @@ export function BookingCard({
         <strong>
           <Link to={`/bookings/${booking.id}`}>Appointment #{booking.id}</Link>
         </strong>
-        <span>{appointment}</span>
+        <span className="booking-appointment">{appointment}</span>
       </div>
       <span className={`booking-status ${booking.status}`}>
         {booking.status === "active" ? "Booked" : "Cancelled"}
