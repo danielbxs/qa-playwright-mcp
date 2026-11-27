@@ -102,15 +102,15 @@ These cases describe the main account and booking checks. Automated cases record
 - **Type:** UI
 - **Preconditions:** The browser is signed out. Use a fresh email address for each row except the invalid-email rows. Keep fields not named in the row valid.
 
-| Invalid input | Value | Error field | Expected message |
-| --- | --- | --- | --- |
-| Empty name | `""` | `name` | `Name is required.` |
-| Empty email | `""` | `email` | `Enter a valid email address.` |
-| Malformed email | `invalid-email` | `email` | `Enter a valid email address.` |
-| Empty password | `""` | `password` | `Password must be 8 to 128 characters.` |
-| Short password | Seven characters | `password` | `Password must be 8 to 128 characters.` |
-| Long password | 129 characters | `password` | `Password must be 8 to 128 characters.` |
-| All-space password | Eight spaces | `password` | `Password must contain a non-space character.` |
+| Invalid input      | Value            | Error field | Expected message                               |
+| ------------------ | ---------------- | ----------- | ---------------------------------------------- |
+| Empty name         | `""`             | `name`      | `Name is required.`                            |
+| Empty email        | `""`             | `email`     | `Enter a valid email address.`                 |
+| Malformed email    | `invalid-email`  | `email`     | `Enter a valid email address.`                 |
+| Empty password     | `""`             | `password`  | `Password must be 8 to 128 characters.`        |
+| Short password     | Seven characters | `password`  | `Password must be 8 to 128 characters.`        |
+| Long password      | 129 characters   | `password`  | `Password must be 8 to 128 characters.`        |
+| All-space password | Eight spaces     | `password`  | `Password must contain a non-space character.` |
 
 **Steps to reproduce:**
 
@@ -124,6 +124,26 @@ These cases describe the main account and booking checks. Automated cases record
 **Expected results:** Each invalid input is rejected with `400` and the matching field message. The browser remains on registration and has no session.
 
 **Actual result:** All seven inputs returned `400` with the expected error field and message. Each affected field showed the matching alert, the browser stayed on registration, and `GET /api/auth/me` returned `401`. The empty-name credentials also failed to sign in with `401`. Verified by [auth.spec.ts](../api/tests/ui/auth.spec.ts).
+
+## TC-03-03: Registration rejects an email already in use
+
+- **Requirement:** AC-03
+- **Type:** UI
+- **Preconditions:** The browser is signed out. A separate API request context is available to create and inspect an account in the isolated test database.
+
+**Steps to reproduce:**
+
+1. In the separate API request context, register a valid account with a unique email address. Verify that registration returns `201`. Save its email address and original password.
+2. Open `/auth/register` in the signed-out browser. Enter a valid name, the existing account's email address, and a different valid password. Click Create account.
+3. Verify that `POST /api/auth/register` returns `409` with `field: "email"` and `error: "Email address is already in use."`.
+4. Verify that the error appears beside the Email field and the browser stays on `/auth/register` without a registration confirmation.
+5. From the browser's request context, send `GET /api/auth/me`. Verify that it returns `401`, confirming the rejected attempt did not create a browser session.
+6. In the separate API request context, attempt to sign in with the existing email and the different password. Verify that it returns `401` with `Incorrect email or password.`.
+7. In the separate API request context, sign in with the existing email and original password. Verify that it returns `200`, confirming the original account still works.
+
+**Expected results:** Duplicate registration returns `409` and explains the error beside Email. The browser remains signed out. The attempted new password cannot sign in, and the original password still works.
+
+**Actual result:** The original account was created with `201`. The duplicate registration returned `409` with the email field error; the Email input showed the alert and the browser stayed on registration without a session (`401` from `/api/auth/me`). The attempted password failed to sign in (`401`), while the original password signed in to the original account (`200`). Verified by [auth.spec.ts](../api/tests/ui/auth.spec.ts).
 
 ## TC-04-01: Registered customer can sign in and open My Bookings
 
