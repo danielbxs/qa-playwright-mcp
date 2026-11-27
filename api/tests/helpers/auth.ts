@@ -3,11 +3,15 @@ import { randomUUID } from "node:crypto";
 
 type Credentials = { name: string; email: string; password: string };
 
-export function makeCredentials(): Credentials {
+export function makeCredentials(
+  name?: string,
+  email?: string,
+  password?: string,
+): Credentials {
   return {
-    name: "Test Name",
-    email: `qa_${randomUUID()}@example.test`,
-    password: `test-password123`,
+    name: name ?? "Test Name",
+    email: email ?? `qa_${randomUUID()}@example.test`,
+    password: password ?? `test-password123`,
   };
 }
 

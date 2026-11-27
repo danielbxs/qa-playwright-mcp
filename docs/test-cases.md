@@ -77,6 +77,25 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Actual result:** Registration returned `201` with a positive account ID and the submitted name and email. The browser opened Sign in with a confirmation message and the email pre-filled. `GET /api/auth/me` returned `401` before sign-in. The new credentials then signed in with `200`, and My Bookings became available. Verified by [auth.spec.ts](../api/tests/ui/auth.spec.ts).
 
+## TC-03-01: Registration rejects a name containing a digit
+
+- **Requirement:** AC-03
+- **Type:** UI
+- **Preconditions:** The browser is signed out. A name containing a digit, a valid unused email address, and a valid password are available for the isolated test database.
+
+**Steps to reproduce:**
+
+1. Generate a unique email address and valid password. Use a name containing a digit, such as `Test Name2`. Open `/auth/register` in the signed-out browser.
+2. Enter the name, email address, and password in their labeled fields. Click Create account.
+3. Verify that `POST /api/auth/register` returns `400` with `field: "name"` and `error: "Name can contain letters and spaces only."`.
+4. Verify that the error appears below the Name field and the browser stays on `/auth/register` without a registration confirmation.
+5. From the browser's request context, send `GET /api/auth/me`. Verify that it returns `401`, confirming the rejected attempt did not start a session.
+6. Send `POST /api/auth/signin` with the rejected email address and password. Verify that it returns `401`, confirming those credentials cannot sign in.
+
+**Expected results:** Registration returns `400` and explains the invalid name beside the Name field. The browser remains signed out, and the rejected credentials cannot sign in.
+
+**Actual result:** Registration returned `400` with the name field error. The Name input was marked invalid, its error message was displayed, and the browser stayed on registration. `GET /api/auth/me` returned `401`, and the rejected credentials could not sign in (`401`). Verified by [auth.spec.ts](../api/tests/ui/auth.spec.ts).
+
 ## TC-04-01: Registered customer can sign in and open My Bookings
 
 - **Requirement:** AC-04
