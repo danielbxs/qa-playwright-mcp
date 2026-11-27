@@ -96,6 +96,35 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Actual result:** Registration returned `400` with the name field error. The Name input was marked invalid, its error message was displayed, and the browser stayed on registration. `GET /api/auth/me` returned `401`, and the rejected credentials could not sign in (`401`). Verified by [auth.spec.ts](../api/tests/ui/auth.spec.ts).
 
+## TC-03-02: Registration rejects missing and invalid fields
+
+- **Requirement:** AC-03
+- **Type:** UI
+- **Preconditions:** The browser is signed out. Use a fresh email address for each row except the invalid-email rows. Keep fields not named in the row valid.
+
+| Invalid input | Value | Error field | Expected message |
+| --- | --- | --- | --- |
+| Empty name | `""` | `name` | `Name is required.` |
+| Empty email | `""` | `email` | `Enter a valid email address.` |
+| Malformed email | `invalid-email` | `email` | `Enter a valid email address.` |
+| Empty password | `""` | `password` | `Password must be 8 to 128 characters.` |
+| Short password | Seven characters | `password` | `Password must be 8 to 128 characters.` |
+| Long password | 129 characters | `password` | `Password must be 8 to 128 characters.` |
+| All-space password | Eight spaces | `password` | `Password must contain a non-space character.` |
+
+**Steps to reproduce:**
+
+1. For each row, start in a signed-out browser at `/auth/register`. Prepare the listed invalid value and valid values for the other fields.
+2. Fill the Name, Email, and Password fields. Click Create account.
+3. Verify that `POST /api/auth/register` returns `400` with the row's error field and message.
+4. Verify that the indicated input is marked invalid and its message appears beside that input.
+5. Verify that the browser stays on `/auth/register` without a registration confirmation.
+6. From the browser's request context, send `GET /api/auth/me`. Verify that it returns `401`, confirming the rejected attempt did not create a session.
+
+**Expected results:** Each invalid input is rejected with `400` and the matching field message. The browser remains on registration and has no session.
+
+**Actual result:** All seven inputs returned `400` with the expected error field and message. Each affected field showed the matching alert, the browser stayed on registration, and `GET /api/auth/me` returned `401`. The empty-name credentials also failed to sign in with `401`. Verified by [auth.spec.ts](../api/tests/ui/auth.spec.ts).
+
 ## TC-04-01: Registered customer can sign in and open My Bookings
 
 - **Requirement:** AC-04

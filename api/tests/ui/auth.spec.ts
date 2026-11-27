@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { makeCredentials } from "../helpers/auth.js";
+import { pageRegister } from "../helpers/ui.js";
 
 test("TC-02-02: Customer registers through the UI without being signed in", async ({
   page,
@@ -55,49 +56,100 @@ test("TC-02-02: Customer registers through the UI without being signed in", asyn
   await expect(page.getByRole("link", { name: "My Bookings" })).toBeVisible();
 });
 
-test("TC-03-01: Registration rejects a name containing a digit", async ({ page }) => {
-  // Creating invalid credentials and completing the registration form
-  const { name, email, password } = makeCredentials("Test Name2");
-
-  await page.goto("/auth/register");
-  const nameField = page.getByLabel("Name");
-  await nameField.fill(name);
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-
-  // Submitting registration and checking the account response
-  const registerResponsePromise = page.waitForResponse(
-    (response) =>
-      new URL(response.url()).pathname === "/api/auth/register" &&
-      response.request().method() === "POST",
-  );
-  await page.getByRole("button", { name: "Create account" }).click();
-  const registerResponse = await registerResponsePromise;
-  expect(registerResponse.status()).toBe(400);
-  const registrationError = await registerResponse.json();
-  expect(registrationError).toEqual({
-    error: "Name can contain letters and spaces only.",
+const invalidCases = [
+  {
+    id: "TC-03-01",
+    label: "name with numbers",
+    overrides: { name: "Test Name123" },
     field: "name",
+    message: "Name can contain letters and spaces only.",
+  },
+  {
+    id: "TC-03-02",
+    label: "empty name",
+    overrides: { name: "" },
+    field: "name",
+    message: "Name is required.",
+  },
+  {
+    id: "TC-03-02",
+    label: "empty email",
+    overrides: { email: "" },
+    field: "email",
+    message: "Enter a valid email address.",
+  },
+  {
+    id: "TC-03-02",
+    label: "malformed email",
+    overrides: { email: "invalid-email" },
+    field: "email",
+    message: "Enter a valid email address.",
+  },
+  {
+    id: "TC-03-02",
+    label: "empty password",
+    overrides: { password: "" },
+    field: "password",
+    message: "Password must be 8 to 128 characters.",
+  },
+  {
+    id: "TC-03-02",
+    label: "short password",
+    overrides: { password: "passw0r" },
+    field: "password",
+    message: "Password must be 8 to 128 characters.",
+  },
+  {
+    id: "TC-03-02",
+    label: "long password",
+    overrides: { password: "a".repeat(129) },
+    field: "password",
+    message: "Password must be 8 to 128 characters.",
+  },
+  {
+    id: "TC-03-02",
+    label: "all-space password",
+    overrides: { password: " ".repeat(8) },
+    field: "password",
+    message: "Password must contain a non-space character.",
+  },
+];
+
+for (const entry of invalidCases) {
+  test(`${entry.id} (${entry.label}): registration rejects invalid input`, async ({
+    page,
+  }) => {
+    // Creating one invalid field and submitting the registration form
+    const { name, email, password } = { ...makeCredentials(), ...entry.overrides };
+
+    const registrationResponse = await pageRegister(page, name, email, password, 400);
+    expect(await registrationResponse.json()).toEqual({
+      error: entry.message,
+      field: entry.field,
+    });
+
+    // Checking the error appears beside the affected field
+    const formattedFieldName = entry.field[0].toUpperCase() + entry.field.slice(1);
+    const validatedField = page.getByLabel(formattedFieldName);
+    await expect(validatedField).toHaveAttribute("aria-invalid", "true");
+    await expect(validatedField).toHaveAttribute("aria-describedby", `${entry.field}-error`);
+    const fieldErrorNotice = page.locator(`#${entry.field}-error`);
+    await expect(fieldErrorNotice).toBeVisible();
+    await expect(fieldErrorNotice).toHaveAttribute("role", "alert");
+    await expect(fieldErrorNotice).toHaveText(entry.message);
+
+    // Checking registration did not navigate or create a session
+    await expect(page).toHaveURL("/auth/register");
+
+    const noSessionResponse = await page.request.get("/api/auth/me");
+    expect(noSessionResponse.status()).toBe(401);
+
+    if (entry.field === "name") {
+      // Checking the rejected credentials cannot sign in
+      const signInAttemptResponse = await page.request.post("/api/auth/signin", {
+        data: { email, password },
+      });
+      expect(signInAttemptResponse.status()).toBe(401);
+    }
   });
-
-  // Checking the error appears beside Name and registration stays open
-  await expect(nameField).toHaveAttribute("aria-invalid", "true");
-  await expect(nameField).toHaveAttribute("aria-describedby", "name-error");
-  const nameFieldErrorMessage = page.locator("#name-error");
-  await expect(nameFieldErrorMessage).toBeVisible();
-  await expect(nameFieldErrorMessage).toHaveAttribute("role", "alert");
-  await expect(nameFieldErrorMessage).toHaveText(
-    "Name can contain letters and spaces only.",
-  );
-  await expect(page).toHaveURL("/auth/register");
-
-  // Checking the rejected registration created no session
-  const noSessionResponse = await page.request.get("/api/auth/me");
-  expect(noSessionResponse.status()).toBe(401);
-
-  // Checking the rejected credentials cannot sign in
-  const signInAttemptResponse = await page.request.post("/api/auth/signin", {
-    data: { email, password },
-  });
-  expect(signInAttemptResponse.status()).toBe(401);
-});
+}
