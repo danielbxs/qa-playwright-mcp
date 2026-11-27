@@ -58,6 +58,25 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Actual result:** Registration returned `201`; `GET /auth/me` returned `401` before sign-in; sign-in returned `200`; `GET /auth/me` then returned `200` with the registered account; `GET /bookings` returned `200` with an empty list. Verified by [auth-session.spec.ts](../api/tests/auth-session.spec.ts).
 
+## TC-02-02: Customer registers through the UI without being signed in
+
+- **Requirement:** AC-02
+- **Type:** UI
+- **Preconditions:** The browser is signed out. A valid name, unused email address, and valid password are available for the isolated test database.
+
+**Steps to reproduce:**
+
+1. Generate a valid name, unique email address, and valid password. Open `/auth/register` in the signed-out browser.
+2. Enter the name, email address, and password in their labeled fields. Click Create account.
+3. Verify that `POST /api/auth/register` returns `201` with the new account ID, name, and email address.
+4. Verify that the browser opens `/auth/signin`, displays `Account created. Sign in to continue.`, and pre-fills the Email field with the registered address.
+5. From the browser's request context, send `GET /api/auth/me`. Verify that it returns `401`, confirming registration did not start a browser session.
+6. Enter the registered password and submit the Sign in form. Verify that `POST /api/auth/signin` returns `200` and My Bookings becomes available in the main navigation.
+
+**Expected results:** Registration creates the account with `201` and directs the customer to sign in. The browser has no session before sign-in. The new credentials then sign in successfully and make My Bookings available.
+
+**Actual result:** Registration returned `201` with a positive account ID and the submitted name and email. The browser opened Sign in with a confirmation message and the email pre-filled. `GET /api/auth/me` returned `401` before sign-in. The new credentials then signed in with `200`, and My Bookings became available. Verified by [auth.spec.ts](../api/tests/ui/auth.spec.ts).
+
 ## TC-04-01: Registered customer can sign in and open My Bookings
 
 - **Requirement:** AC-04
@@ -157,7 +176,7 @@ These cases describe the main account and booking checks. Automated cases record
 
 ## TC-07-01: Customer books an available slot
 
-- **Requirement:** AC-07
+- **Requirement:** AC-07; also checks the booking details shown for AC-09.
 - **Type:** UI
 - **Preconditions:** A newly registered account, a signed-out browser, and one available future slot in the isolated test database. Record the account credentials, slot ID, and UTC start time.
 
@@ -196,7 +215,7 @@ These cases describe the main account and booking checks. Automated cases record
 
 ## TC-08-02: Customer recovers after a stale slot conflicts
 
-- **Requirement:** AC-08
+- **Requirement:** AC-08; also checks the two-account My Bookings isolation in AC-09.
 - **Type:** UI
 - **Preconditions:** Two valid accounts and two available future slots. Customers A and B use separate browser contexts with separate signed-in sessions. Record each slot's ID, provider date, and start time.
 
