@@ -4,6 +4,7 @@ const baseURL = "http://127.0.0.1:5173";
 
 export default defineConfig({
   testDir: "./tests/ui",
+  workers: process.env.CI ? 1 : undefined,
   webServer: [
     {
       command: "npm run start:test",
