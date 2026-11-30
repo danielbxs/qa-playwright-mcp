@@ -165,6 +165,30 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Actual result:** Registration returned `201`. The browser sign-in request returned `200` and opened the Appointments page at `/`. My Bookings appeared in the navigation and opened `/bookings`, where the My Bookings heading and `You have no bookings yet.` message were visible. Verified by [signin.spec.ts](../api/tests/ui/signin.spec.ts).
 
+## TC-05-01: Sign in rejects incorrect credentials
+
+- **Requirement:** AC-05
+- **Type:** UI
+- **Preconditions:** The browser is signed out. A separate API request context can create an account in the isolated test database.
+
+| Attempt | Email | Password |
+| --- | --- | --- |
+| Wrong password | Registered account's email | A different valid password |
+| Unknown email | A fresh, unregistered email | A valid password |
+
+**Steps to reproduce:**
+
+1. In the separate API request context, register an account with a unique email and valid password. Verify registration returns `201`. Save its credentials.
+2. For each row, open `/auth/signin` in a fresh signed-out browser. Enter the row's email and password, then click Sign in.
+3. Verify that `POST /api/auth/signin` returns `401` with `{ "error": "Incorrect email or password." }` for both rows.
+4. Verify that the form displays `Incorrect email or password.`, stays on `/auth/signin`, and does not show My Bookings in the signed-in navigation.
+5. From the browser's request context, send `GET /api/auth/me`. Verify that it returns `401`, confirming no session was created.
+6. Open `/bookings` in the browser. Verify that it shows the sign-in requirement and no private booking information.
+
+**Expected results:** Both attempts receive the same `401` response and UI message. Neither creates a session or grants access to My Bookings.
+
+**Actual result:** Both browser sign-in attempts returned `401` with the same `Incorrect email or password.` response and form message. The browser remained on Sign in without My Bookings navigation, `GET /api/auth/me` and `GET /api/bookings` returned `401`, and `/bookings` showed the sign-in requirement. Verified by [signin.spec.ts](../api/tests/ui/signin.spec.ts).
+
 ## TC-06-01: Sign-out invalidates the current session
 
 - **Requirement:** AC-06
