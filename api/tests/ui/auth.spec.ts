@@ -53,7 +53,7 @@ test("TC-02-02: Customer registers through the UI without being signed in", asyn
 
   // Checking the signed-in customer can reach My Bookings
   await expect(page).toHaveURL("/");
-  await expect(page.getByRole("link", { name: "My Bookings" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "My Bookings", exact: true })).toBeVisible();
 });
 
 const invalidCases = [

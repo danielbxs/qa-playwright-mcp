@@ -27,7 +27,7 @@ test("TC-04-01: sign in can view my bookings", async ({ page, playwright }) => {
     await expect(page).toHaveURL("/");
 
     // Navigating to My Bookings and asserting page elements
-    const myBookingsLink = page.getByRole("link", { name: "My Bookings" });
+    const myBookingsLink = page.getByRole("link", { name: "My Bookings", exact: true });
     await expect(myBookingsLink).toBeVisible();
     await myBookingsLink.click();
     await expect(page).toHaveURL("/bookings");
@@ -84,7 +84,7 @@ for (const credential of invalidCredentials) {
       await expect(formNotice).toHaveText("Incorrect email or password.");
       await expect(formNotice).toHaveAttribute("role", "alert");
       await expect(page).toHaveURL("/auth/signin");
-      await expect(page.getByRole("link", { name: "My Bookings" })).not.toBeVisible();
+      await expect(page.getByRole("link", { name: "My Bookings", exact: true })).not.toBeVisible();
 
       // Checking protected API routes still reject the browser session
       const noSessionResponse = await page.request.get("/api/auth/me");
