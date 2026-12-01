@@ -57,7 +57,9 @@ export function createPastSlot(): Slot {
 
   try {
     const startsAtUtc = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const result = db.prepare("INSERT INTO slots (starts_at_utc) VALUES (?)").run(startsAtUtc);
+    const result = db
+      .prepare("INSERT INTO slots (starts_at_utc) VALUES (?)")
+      .run(startsAtUtc);
     return { id: Number(result.lastInsertRowid), startsAtUtc };
   } finally {
     db.close();

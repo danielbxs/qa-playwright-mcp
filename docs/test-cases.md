@@ -320,6 +320,24 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Actual result:** `POST /bookings` for the past slot returned `409` and `{ "error": "This appointment time has passed." }`. `GET /bookings` returned `200` with an empty bookings list, and the slot had zero saved bookings. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).
 
+## TC-API-06: Signed-out customer cannot cancel a booking
+
+- **Requirement:** API contract for `POST /bookings/{id}/cancel`; checks that cancellation requires a signed-in session.
+- **Type:** API
+- **Preconditions:** A signed-in owner has an active booking for a future slot. A separate API request context has no signed-in session. Record the booking ID, slot ID, and start time.
+
+**Steps to reproduce:**
+
+1. Register and sign in the owner through one API request context. Create an active booking for a future slot and record its booking ID, slot ID, and start time.
+2. Create a separate API request context without signing in. From that context, send `POST /bookings/<recorded booking ID>/cancel` without a session cookie.
+3. Verify the cancellation response has status `401` and equals `{ "error": "Sign in to cancel a booking." }`.
+4. From the owner's context, send `GET /bookings/<recorded booking ID>`. Verify status `200` and that the booking still has the recorded slot ID and start time with `active` status.
+5. Request the slot's date through `GET /slots?date=<UTC date of the slot>`. Verify status `200` and that the recorded slot remains unavailable. Close the extra unsigned request context.
+
+**Expected results:** Cancellation without a valid session returns `401` with the sign-in error. The owner's booking remains active and its slot remains unavailable.
+
+**Actual result:** Cancellation without a session returned `401` and `{ "error": "Sign in to cancel a booking." }`. The owner still received `200` for the booking, which retained its slot ID, start time, and `active` status. The slot remained unavailable. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).
+
 ## TC-07-01: Customer books an available slot
 
 - **Requirement:** AC-07; also checks the booking details shown for AC-09.

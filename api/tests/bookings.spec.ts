@@ -132,6 +132,39 @@ test("TC-API-05: Cannot book a slot in the past", async ({ request }) => {
   expect(slotBookings).toBe(0);
 });
 
+test("TC-API-06: Signed-out customer cannot cancel a booking", async ({ playwright }) => {
+  // Creating separate owner and signed-out request contexts
+  const ownerContext = await playwright.request.newContext({
+    baseURL: "http://127.0.0.1:3001",
+  });
+  const signedOutContext = await playwright.request.newContext({
+    baseURL: "http://127.0.0.1:3001",
+  });
+  try {
+    // Creating an active booking for the signed-in owner
+    await registerAndSignIn(ownerContext);
+    const slot = createFutureSlot();
+    const { booking } = await createActiveBooking(ownerContext, slot);
+
+    // Attempting cancellation without a session
+    const signedOutCancellationResponse = await signedOutContext.post(
+      `/bookings/${booking.id}/cancel`,
+    );
+    expect(signedOutCancellationResponse.status()).toBe(401);
+    expect(await signedOutCancellationResponse.json()).toEqual({
+      error: "Sign in to cancel a booking.",
+    });
+
+    // Checking that the booking and slot remain unchanged
+    await checkIfBookingIsActive(ownerContext, booking.id, slot.id, slot.startsAtUtc);
+
+    await checkSlotStatus(ownerContext, slot, false);
+  } finally {
+    await ownerContext.dispose();
+    await signedOutContext.dispose();
+  }
+});
+
 test("TC-08-01: two customers cannot book the same slot", async ({
   request,
   playwright,
