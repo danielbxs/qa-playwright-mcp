@@ -1,6 +1,6 @@
 # Test Strategy
 
-The planned tests cover the booking rules and the main customer path. API tests will check rules that must hold even when the page is bypassed. UI tests will check what customers see and do. The highest risks receive direct checks first.
+The tests cover the booking rules and the main customer path. API tests check rules that must hold even when the page is bypassed. UI tests check what customers see and do. The highest risks receive direct checks.
 
 ## Highest-Risk Checks
 
@@ -39,9 +39,9 @@ Boundary checks use a controlled server time. AC-11 uses a future slot with seve
 
 ## Coverage
 
-All 13 acceptance criteria in the [requirements and risk assessment](./project-brief.md) have a planned check above. Automated checks and controlled data setup are being added during the QA phase.
+All 13 acceptance criteria in the [requirements and risk assessment](./project-brief.md) have automated checks using controlled test data.
 
-The evidence below includes reported manual exploration and completed API and UI tests. Remaining checks are listed as gaps.
+The evidence below includes reported manual exploration and completed API and UI tests. The gap column notes any remaining limitation or review item.
 
 | Criterion | Planned check | Current evidence                                                                                                                                                                                                         | Gap                                                                                                                                                                                                                                                                 |
 | --------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -49,7 +49,7 @@ The evidence below includes reported manual exploration and completed API and UI
 | AC-02     | UI            | TC-02-01 checks registration and session behavior through the API. TC-02-02 checks the browser form, `201` account response, confirmation, `401` before sign-in, and successful sign-in with the new credentials.                                                                                       | No further AC-02 checks planned.                                                                                                                                                                                                     |
 | AC-03     | UI            | TC-03-01 and TC-03-02 check invalid names, missing and malformed email, and invalid password lengths or spaces. TC-03-03 checks duplicate email with `409`, the Email field error, no browser session, rejection of the attempted password, and successful sign-in with the original password.                                                                                                                                 | No further AC-03 checks planned. |
 | AC-04     | UI            | A UI test registers a fresh account through the API, signs in through the browser, checks the `200` response and signed-in navigation, then opens the empty My Bookings page. The API sign-in test also passes.             | The main sign-in flow is covered. Incorrect credentials remain a separate AC-05 check.                                                                                                                                                                              |
-| AC-05     | UI            | TC-05-01 checks a registered email with the wrong password and an unknown email. Both return `401` with the same message, show the same UI error, create no browser session, and leave My Bookings inaccessible.                                                                                                                   | The AC-05 behavior is covered. Malformed or missing sign-in input returning `400` remains a separate API contract check.                                                    |
+| AC-05     | UI            | TC-05-01 checks a registered email with the wrong password and an unknown email. Both return `401` with the same message, show the same UI error, create no browser session, and leave My Bookings inaccessible. TC-API-07 checks `400` and field errors for malformed sign-in input. | No further AC-05 checks planned. |
 | AC-06     | UI            | An API test checks `200` for sign-out and `401` for both the cleared client and a separate client holding the old cookie. Playwright MCP exploration and UI test TC-06-02 confirm the sign-out control, Back behavior, and direct URL guard.                                                     | No further AC-06 checks planned.                                                                                                                                                                                           |
 | AC-07     | UI            | TC-07-01 books a controlled slot through the browser, checks `201`, confirms the selected date and time, observes the slot become Booked, and finds the booking with its date, time, and status in My Bookings.                                     | No further AC-07 checks planned.                                                                                                                                                                               |
 | AC-08     | API           | TC-08-01 checks competing API requests, `201` and `409`, ownership, one stored row, and slot availability. MCP exploration and TC-08-02 check the stale-page conflict message and recovery. | The API test cannot force server processing at the exact same instant; both requests start before either response is awaited.                                                                                             |
@@ -61,8 +61,8 @@ The evidence below includes reported manual exploration and completed API and UI
 
 ## Additional API Contract Checks
 
-The acceptance criteria above cover the main customer behavior. The API contract also needs checks for invalid or unauthorized requests:
+The acceptance criteria above cover the main customer behavior. These API checks cover invalid or unauthorized requests:
 
 - `POST /bookings`: TC-API-03 covers `400` for a missing or invalid slot ID and `404` for an unknown slot. TC-API-04 covers `401` without a session. TC-API-05 covers `409` for a past slot. The already-booked `409` case is covered by AC-08.
-- `POST /bookings/{id}/cancel`: TC-API-06 covers `401` without a session. A check remains for `404` on a missing booking. AC-10 covers another customer's booking, and AC-13 covers the cutoff conflict.
-- `POST /auth/signout`: `401` when there is no valid session.
+- `POST /bookings/{id}/cancel`: TC-API-06 covers `401` without a session. TC-10-02 covers `404` for a missing booking and another customer's booking. AC-13 covers the cutoff conflict.
+- `POST /auth/signout`: TC-API-08 covers `401` when there is no valid session.

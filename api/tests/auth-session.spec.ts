@@ -66,3 +66,42 @@ test("TC-06-01: sign out invalidates the current session", async ({
     await oldSessionContext.dispose();
   }
 });
+
+test("TC-API-07: malformed sign-in details are rejected", async ({ request }) => {
+  // Checking that an invalid email is rejected before authentication
+  const invalidEmailResponse = await request.post("/auth/signin", {
+    data: { email: "not-an-email", password: "valid-password123" },
+  });
+  expect(invalidEmailResponse.status()).toBe(400);
+  expect(await invalidEmailResponse.json()).toEqual({
+    error: "Enter a valid email address.",
+    field: "email",
+  });
+
+  // Checking that a missing password receives a field error
+  const missingPasswordResponse = await request.post("/auth/signin", {
+    data: { email: "person@example.test" },
+  });
+  expect(missingPasswordResponse.status()).toBe(400);
+  expect(await missingPasswordResponse.json()).toEqual({
+    error: "Password is required.",
+    field: "password",
+  });
+
+  // Checking that neither rejected request created a session
+  const noSessionResponse = await request.get("/auth/me");
+  expect(noSessionResponse.status()).toBe(401);
+  expect(await noSessionResponse.json()).toEqual({ error: "No valid session." });
+});
+
+test("TC-API-08: sign-out requires a valid session", async ({ request }) => {
+  // Attempting to sign out without a session
+  const signOutResponse = await request.post("/auth/signout");
+  expect(signOutResponse.status()).toBe(401);
+  expect(await signOutResponse.json()).toEqual({ error: "No valid session." });
+
+  // Checking that the request context remains signed out
+  const noSessionResponse = await request.get("/auth/me");
+  expect(noSessionResponse.status()).toBe(401);
+  expect(await noSessionResponse.json()).toEqual({ error: "No valid session." });
+});

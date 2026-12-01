@@ -338,6 +338,40 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Actual result:** Cancellation without a session returned `401` and `{ "error": "Sign in to cancel a booking." }`. The owner still received `200` for the booking, which retained its slot ID, start time, and `active` status. The slot remained unavailable. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).
 
+## TC-API-07: Malformed sign-in details are rejected
+
+- **Requirement:** API contract for `POST /auth/signin`; supports AC-05 by distinguishing invalid input from incorrect credentials.
+- **Type:** API
+- **Preconditions:** An API request context with no signed-in session. No account setup is required because the requests fail validation before credentials are checked.
+
+**Steps to reproduce:**
+
+1. Send `POST /auth/signin` with `{ "email": "not-an-email", "password": "valid-password123" }`.
+2. Verify status `400` and `{ "error": "Enter a valid email address.", "field": "email" }`.
+3. Send `POST /auth/signin` with `{ "email": "person@example.test" }`, leaving out the password.
+4. Verify status `400` and `{ "error": "Password is required.", "field": "password" }`.
+5. Send `GET /auth/me` from the same context. Verify status `401` and `{ "error": "No valid session." }`.
+
+**Expected results:** Both malformed sign-in requests return `400` with the relevant field error. Neither creates a session.
+
+**Actual result:** Invalid email and missing password requests each returned `400` with the expected field error. `GET /auth/me` returned `401` with `{ "error": "No valid session." }`. Verified by [auth-session.spec.ts](../api/tests/auth-session.spec.ts).
+
+## TC-API-08: Sign-out requires a valid session
+
+- **Requirement:** API contract for `POST /auth/signout`; checks the response when no valid session exists.
+- **Type:** API
+- **Preconditions:** An API request context with no signed-in session.
+
+**Steps to reproduce:**
+
+1. From the signed-out context, send `POST /auth/signout` without a session cookie.
+2. Verify status `401` and `{ "error": "No valid session." }`.
+3. Send `GET /auth/me` from the same context. Verify status `401` and `{ "error": "No valid session." }`.
+
+**Expected results:** Sign-out without a valid session returns `401`. The context remains signed out.
+
+**Actual result:** `POST /auth/signout` without a session returned `401` with `{ "error": "No valid session." }`. A following `GET /auth/me` returned the same status and error. Verified by [auth-session.spec.ts](../api/tests/auth-session.spec.ts).
+
 ## TC-07-01: Customer books an available slot
 
 - **Requirement:** AC-07; also checks the booking details shown for AC-09.
