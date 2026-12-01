@@ -59,16 +59,19 @@ test("TC-API-03: Booking rejects invalid or unknown slot IDs", async ({ request 
   expect(await emptyBodyResponse.json()).toEqual({
     error: "A valid slot ID is required.",
   });
+
   const negativeIdResponse = await request.post("/bookings", { data: { slotId: -1 } });
   expect(negativeIdResponse.status()).toBe(400);
   expect(await negativeIdResponse.json()).toEqual({
     error: "A valid slot ID is required.",
   });
+
   const fractionalIdResponse = await request.post("/bookings", { data: { slotId: 1.5 } });
   expect(fractionalIdResponse.status()).toBe(400);
   expect(await fractionalIdResponse.json()).toEqual({
     error: "A valid slot ID is required.",
   });
+
   // Checking a valid ID that does not match any slot
   const inexistentBookingResponse = await request.post("/bookings", {
     data: { slotId: Number.MAX_SAFE_INTEGER },
@@ -82,6 +85,25 @@ test("TC-API-03: Booking rejects invalid or unknown slot IDs", async ({ request 
   expect(await checkBookingsResponse.json()).toEqual(
     expect.objectContaining({ bookings: [] }),
   );
+});
+
+test("TC-API-04: Cannot book a slot without being signed in", async ({ request }) => {
+  // Creating an available future slot without signing in
+  const slot = createFutureSlot();
+
+  // Checking that booking without a session is rejected
+  const signedOutBookingResponse = await request.post("/bookings", {
+    data: { slotId: slot.id },
+  });
+  expect(signedOutBookingResponse.status()).toBe(401);
+  expect(await signedOutBookingResponse.json()).toEqual({
+    error: "Sign in to book an appointment.",
+  });
+
+  // Checking that the slot is still available and no booking was saved
+  await checkSlotStatus(request, slot, true);
+  const slotBookings = countBookingsForSlot(slot.id);
+  expect(slotBookings).toBe(0);
 });
 
 test("TC-08-01: two customers cannot book the same slot", async ({

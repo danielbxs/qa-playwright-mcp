@@ -284,6 +284,24 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Actual result:** Missing, negative, and fractional slot IDs each returned `400` with `{ "error": "A valid slot ID is required." }`. The unknown positive slot ID returned `404` with `{ "error": "Slot not found." }`. `GET /bookings` returned `200` with an empty bookings list. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).
 
+## TC-API-04: Cannot book a slot without being signed in
+
+- **Requirement:** API contract for `POST /bookings`; checks that a booking requires a signed-in session.
+- **Type:** API
+- **Preconditions:** An API request context with no signed-in session and an available future slot in the isolated test database. Record the slot ID and UTC start time.
+
+**Steps to reproduce:**
+
+1. Create an available future slot. Record its ID and UTC start time.
+2. From the signed-out request context, send `POST /bookings` with `{ "slotId": <recorded slot ID> }` and no session cookie.
+3. Verify the booking response has status `401` and equals `{ "error": "Sign in to book an appointment." }`.
+4. Send `GET /slots?date=<UTC date of the slot>` and verify status `200`. Find the recorded slot ID and verify that its start time is unchanged and `available` is `true`.
+5. Check that the database contains no booking for the recorded slot ID.
+
+**Expected results:** A customer without a valid session receives `401` with the sign-in error. The slot remains available and no booking is created for it.
+
+**Actual result:** `POST /bookings` without a session returned `401` and `{ "error": "Sign in to book an appointment." }`. The slot remained available with its original start time, and no booking was saved for it. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).
+
 ## TC-07-01: Customer books an available slot
 
 - **Requirement:** AC-07; also checks the booking details shown for AC-09.
