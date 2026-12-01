@@ -63,6 +63,6 @@ The evidence below includes reported manual exploration and completed API and UI
 
 The acceptance criteria above cover the main customer behavior. The API contract also needs checks for invalid or unauthorized requests:
 
-- `POST /bookings`: `400` for a missing or invalid slot ID, `401` without a session, `404` for an unknown slot, and `409` for a past slot. The already-booked `409` case is covered by AC-08.
+- `POST /bookings`: TC-API-03 covers `400` for a missing or invalid slot ID and `404` for an unknown slot. Checks remain for `401` without a session and `409` for a past slot. The already-booked `409` case is covered by AC-08.
 - `POST /bookings/{id}/cancel`: `401` without a session and `404` for a missing booking. AC-10 covers another customer's booking, and AC-13 covers the cutoff conflict.
 - `POST /auth/signout`: `401` when there is no valid session.

@@ -171,10 +171,10 @@ These cases describe the main account and booking checks. Automated cases record
 - **Type:** UI
 - **Preconditions:** The browser is signed out. A separate API request context can create an account in the isolated test database.
 
-| Attempt | Email | Password |
-| --- | --- | --- |
-| Wrong password | Registered account's email | A different valid password |
-| Unknown email | A fresh, unregistered email | A valid password |
+| Attempt        | Email                       | Password                   |
+| -------------- | --------------------------- | -------------------------- |
+| Wrong password | Registered account's email  | A different valid password |
+| Unknown email  | A fresh, unregistered email | A valid password           |
 
 **Steps to reproduce:**
 
@@ -265,6 +265,24 @@ These cases describe the main account and booking checks. Automated cases record
 **Expected results:** The booking request returns `201` with an active booking for the selected slot. `GET /bookings` returns `200` and lists that booking with the correct start time.
 
 **Actual result:** Booking returned `201` with a positive integer ID, the selected slot ID, and `active` status. `GET /bookings` returned `200` and listed the booking with the recorded slot and start time. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).
+
+## TC-API-03: Booking rejects invalid or unknown slot IDs
+
+- **Requirement:** API contract for `POST /bookings`; checks that invalid or unknown slots cannot be booked.
+- **Type:** API
+- **Preconditions:** A newly registered customer is signed in through an API request context. The isolated test database contains no bookings for this customer. Use a positive slot ID that does not exist in that database for the unknown-slot check.
+
+**Steps to reproduce:**
+
+1. From the signed-in customer's context, send `POST /bookings` with an empty JSON body. Verify status `400` and `{ "error": "A valid slot ID is required." }`.
+2. Send `POST /bookings` with `{ "slotId": -1 }`. Verify the same `400` status and error body.
+3. Send `POST /bookings` with `{ "slotId": 1.5 }`. Verify the same `400` status and error body.
+4. Send `POST /bookings` with a positive integer slot ID that does not exist. Verify status `404` and `{ "error": "Slot not found." }`.
+5. Send `GET /bookings` from the same signed-in context. Verify status `200` and an empty bookings list.
+
+**Expected results:** A missing, negative, or fractional slot ID returns `400` with the valid-slot-ID error. A well-formed but unknown slot ID returns `404` with the slot-not-found error. None of the attempts creates a booking.
+
+**Actual result:** Missing, negative, and fractional slot IDs each returned `400` with `{ "error": "A valid slot ID is required." }`. The unknown positive slot ID returned `404` with `{ "error": "Slot not found." }`. `GET /bookings` returned `200` with an empty bookings list. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).
 
 ## TC-07-01: Customer books an available slot
 
