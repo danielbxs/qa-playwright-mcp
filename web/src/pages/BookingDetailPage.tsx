@@ -2,18 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { getBooking, type BookingDetailResponse } from "../api/bookingApi";
 import { ApiError } from "../api/http";
-
-function formatAppointment(startsAtUtc: string, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone,
-    timeZoneName: "short",
-  }).format(new Date(startsAtUtc));
-}
+import { formatAppointment } from "../utils/formatAppointment";
 
 function BookingDetailLoader({ bookingId }: { bookingId: string }) {
   const [booking, setBooking] = useState<BookingDetailResponse | null>(null);

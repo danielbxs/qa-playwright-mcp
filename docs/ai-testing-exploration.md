@@ -34,3 +34,24 @@ This exploration supports AC-06's customer-facing behavior. It led to [TC-06-02]
 | Booking lists | A's list contained only the first active booking. B's list contained only the second active booking. |
 
 This was a sequence of browser actions, not a simultaneous-request test. It shows that the UI explains a conflict and lets the customer continue. The finding led to [TC-08-02](test-cases.md#tc-08-02-customer-recovers-after-a-stale-slot-conflicts), implemented in [booking-conflict.spec.ts](../api/tests/ui/booking-conflict.spec.ts). [TC-08-01](test-cases.md#tc-08-01-two-customers-cannot-book-the-same-slot) separately checks competing API requests, one saved booking for the contested slot, and the `201` and `409` outcomes.
+
+## Booking journey at narrow widths
+
+**Question:** Can a customer register, book, and manage an appointment at narrow viewport widths without losing access to controls or feedback?
+
+**Method:** An AI assistant used Playwright MCP to inspect the app at desktop width (1280 px) and narrow widths (390 px and 320 px). It followed registration, sign-in, booking, My Bookings, booking details, and cancellation in a dedicated ignored SQLite database. Accessibility snapshots, screenshots, and network responses were checked after each action.
+
+| Check | Observed result |
+| --- | --- |
+| Public appointment page | The date field, UTC label, six slot times, and availability labels remained readable at 390 px and 320 px. No horizontal page overflow was measured at 320 px. |
+| Account access | The Sign in and Create account links opened their forms. The registration form fit within the narrow viewport. Registration returned `201`, then showed a confirmation on Sign in with the email filled in. Sign-in returned `200`. |
+| Booking | A signed-in customer could use the Book button at 390 px. The request returned `201`, the success notice linked to My Bookings, and the booked slot changed to Booked. |
+| Booking management | My Bookings showed the new booking and its status. A booking inside the 24-hour cutoff had a disabled Cancel booking button with an explanation. A later booking offered a cancellation confirmation. Confirming returned `200`, showed a success notice, and moved the cancelled record below the active booking. |
+| Smallest viewport | At 320 px, Account wrapped to a second navigation row. The links remained usable and the document did not overflow horizontally. |
+
+The Playwright MCP exploration identified two UI issues that were corrected:
+
+1. Account wrapped below the other signed-in navigation links at 320 px. The links now fit on one row without clipping or horizontal overflow.
+2. The booking confirmation showed a numeric date while My Bookings and booking details showed a written date. All three now use the same date and time format.
+
+The booking and cancellation flows completed successfully. Existing automated tests cover their business rules; this exploration found presentation issues that those tests did not check. The 320 px navigation and matching booking dates were verified again after the changes.

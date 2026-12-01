@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import type { BookingDetails } from "../api/bookingApi";
+import { formatAppointment } from "../utils/formatAppointment";
 
 type Props = {
   booking: BookingDetails;
@@ -20,15 +21,7 @@ export function BookingCard({
   onCancel,
   onKeep,
 }: Props) {
-  const appointment = new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone,
-    timeZoneName: "short",
-  }).format(new Date(booking.startsAtUtc));
+  const appointment = formatAppointment(booking.startsAtUtc, timeZone);
 
   return (
     <li className="my-booking-card" data-testid={`booking-${booking.id}`}>

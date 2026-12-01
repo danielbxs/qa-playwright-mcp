@@ -38,6 +38,10 @@ test("TC-08-02: customer recovers after a stale slot conflicts", async ({
     });
 
     const staleSlotTime = slotDateFormatter.format(new Date(staleSlot.startsAtUtc));
+    const staleSlotDisplayDate = new Intl.DateTimeFormat("en-US", {
+      dateStyle: "medium",
+      timeZone: "UTC",
+    }).format(new Date(staleSlot.startsAtUtc));
 
     await pageA.goto("/");
     await pageA.getByLabel("Date").fill(staleSlotDate);
@@ -71,7 +75,7 @@ test("TC-08-02: customer recovers after a stale slot conflicts", async ({
     await expect(bookingNotice).toBeVisible();
     await expect(bookingNotice).toHaveAttribute("role", "status");
     await expect(bookingNotice).toContainText("Appointment booked for");
-    await expect(bookingNotice).toContainText(staleSlotDate);
+    await expect(bookingNotice).toContainText(staleSlotDisplayDate);
     await expect(bookingNotice).toContainText(staleSlotTime);
     await expect(staleCardA).toContainText("Booked");
 
@@ -98,6 +102,10 @@ test("TC-08-02: customer recovers after a stale slot conflicts", async ({
     // Booking recovery slot with account B and ensuring it was booked successfully
     const recoverySlotDate = recoverySlot.startsAtUtc.slice(0, 10);
     const recoverySlotTime = slotDateFormatter.format(new Date(recoverySlot.startsAtUtc));
+    const recoverySlotDisplayDate = new Intl.DateTimeFormat("en-US", {
+      dateStyle: "medium",
+      timeZone: "UTC",
+    }).format(new Date(recoverySlot.startsAtUtc));
     await pageB.getByLabel("Date").fill(recoverySlotDate);
     const recoverySlotCard = pageB.getByTestId(`slot-${recoverySlot.id}`);
     await expect(recoverySlotCard).toBeVisible();
@@ -118,7 +126,7 @@ test("TC-08-02: customer recovers after a stale slot conflicts", async ({
     await expect(recoveryNotice).toBeVisible();
     await expect(recoveryNotice).toHaveAttribute("role", "status");
     await expect(recoveryNotice).toContainText("Appointment booked for");
-    await expect(recoveryNotice).toContainText(recoverySlotDate);
+    await expect(recoveryNotice).toContainText(recoverySlotDisplayDate);
     await expect(recoveryNotice).toContainText(recoverySlotTime);
     await expect(recoverySlotCard).toContainText("Booked");
 

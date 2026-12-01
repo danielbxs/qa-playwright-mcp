@@ -28,6 +28,10 @@ test("TC-07-01: Customer can book an available slot", async ({ page, playwright 
       minute: "2-digit",
       timeZone: "UTC",
     }).format(new Date(slot.startsAtUtc));
+    const bookingDate = new Intl.DateTimeFormat("en-US", {
+      dateStyle: "medium",
+      timeZone: "UTC",
+    }).format(new Date(slot.startsAtUtc));
 
     await expect(slotCard.locator(".slot-time")).toHaveText(slotTime);
     const slotStatus = slotCard.locator(".slot-status");
@@ -55,7 +59,7 @@ test("TC-07-01: Customer can book an available slot", async ({ page, playwright 
     await expect(bookingNotice).toHaveAttribute("role", "status");
 
     await expect(bookingNotice).toContainText(slotTime);
-    await expect(bookingNotice).toContainText(slotDate);
+    await expect(bookingNotice).toContainText(bookingDate);
     const bookingNoticeLink = bookingNotice.getByRole("link", {
       name: /See your bookings/,
     });
@@ -68,10 +72,6 @@ test("TC-07-01: Customer can book an available slot", async ({ page, playwright 
     // Following the confirmation link and checking My Bookings
     await bookingNoticeLink.click();
     const bookingCard = page.getByTestId(`booking-${booking.id}`);
-    const bookingDate = new Intl.DateTimeFormat("en-US", {
-      dateStyle: "medium",
-      timeZone: "UTC",
-    }).format(new Date(slot.startsAtUtc));
     const bookingTimestamp = bookingCard.locator(".booking-appointment");
     await expect(bookingTimestamp).toContainText(bookingDate);
     await expect(bookingTimestamp).toContainText(slotTime);

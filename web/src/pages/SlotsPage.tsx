@@ -4,18 +4,11 @@ import { bookSlot, getProviderConfig, getSlots, type Slot, type SlotsResponse } 
 import type { Account } from "../api/authApi";
 import { ApiError } from "../api/http";
 import { SlotCard } from "../components/SlotCard";
+import { formatAppointment } from "../utils/formatAppointment";
 
 type LoadState = "loading" | "ready" | "error";
 type BookingNotice = { kind: "success" | "error"; text: string };
 type Props = { account: Account | null; onSessionExpired: () => void };
-
-function formatTime(startsAtUtc: string, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone,
-  }).format(new Date(startsAtUtc));
-}
 
 export function SlotsPage({ account, onSessionExpired }: Props) {
   const [selectedDate, setSelectedDate] = useState("");
@@ -72,12 +65,7 @@ export function SlotsPage({ account, onSessionExpired }: Props) {
       await bookSlot(slot.id);
       setBookingNotice({
         kind: "success",
-        text:
-          "Appointment booked for " +
-          formatTime(slot.startsAtUtc, data.timeZone) +
-          " on " +
-          selectedDate +
-          ".",
+        text: "Appointment booked for " + formatAppointment(slot.startsAtUtc, data.timeZone) + ".",
       });
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {

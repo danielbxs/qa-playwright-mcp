@@ -582,6 +582,16 @@ input:focus-visible {
   }
 }
 
+@media (max-width: 360px) {
+  .header-links {
+    gap: 0.125rem;
+  }
+
+  .header-links a {
+    padding-inline: 0.35rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
