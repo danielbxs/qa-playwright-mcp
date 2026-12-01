@@ -25,11 +25,16 @@ export function createFutureSlot(
   try {
     const hourMs = 60 * 60 * 1000;
     const nowMs = Date.now();
-    const firstHourMs = Math.ceil((nowMs + window.earliestHoursAhead * hourMs) / hourMs) * hourMs;
+    const firstHourMs =
+      Math.ceil((nowMs + window.earliestHoursAhead * hourMs) / hourMs) * hourMs;
     const latestHourMs = nowMs + window.latestHoursAhead * hourMs;
     const insert = db.prepare("INSERT OR IGNORE INTO slots (starts_at_utc) VALUES (?)");
 
-    for (let candidateMs = firstHourMs; candidateMs < latestHourMs; candidateMs += hourMs) {
+    for (
+      let candidateMs = firstHourMs;
+      candidateMs < latestHourMs;
+      candidateMs += hourMs
+    ) {
       const startsAtUtc = new Date(candidateMs).toISOString();
 
       const result = insert.run(startsAtUtc);
@@ -40,6 +45,20 @@ export function createFutureSlot(
     }
 
     throw new Error("Could not create a unique future test slot.");
+  } finally {
+    db.close();
+  }
+}
+
+export function createPastSlot(): Slot {
+  const db = new DatabaseSync(new URL("../../data/playwright.sqlite", import.meta.url), {
+    timeout: 5000,
+  });
+
+  try {
+    const startsAtUtc = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const result = db.prepare("INSERT INTO slots (starts_at_utc) VALUES (?)").run(startsAtUtc);
+    return { id: Number(result.lastInsertRowid), startsAtUtc };
   } finally {
     db.close();
   }

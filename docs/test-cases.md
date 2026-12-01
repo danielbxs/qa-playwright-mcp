@@ -302,6 +302,24 @@ These cases describe the main account and booking checks. Automated cases record
 
 **Actual result:** `POST /bookings` without a session returned `401` and `{ "error": "Sign in to book an appointment." }`. The slot remained available with its original start time, and no booking was saved for it. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).
 
+## TC-API-05: Cannot book a slot in the past
+
+- **Requirement:** API contract for `POST /bookings`; checks that a slot whose start time has passed cannot be booked.
+- **Type:** API
+- **Preconditions:** A newly registered customer is signed in through an API request context. A slot started about one hour before the test in the isolated database and has no booking. Record its ID and UTC start time.
+
+**Steps to reproduce:**
+
+1. Register a new customer and sign in through the API request context. Create a slot whose UTC start time is about one hour in the past. Record its ID and start time.
+2. From the signed-in context, send `POST /bookings` with `{ "slotId": <recorded slot ID> }`.
+3. Verify the booking response has status `409` and equals `{ "error": "This appointment time has passed." }`.
+4. Send `GET /bookings` from the same context. Verify status `200` and an empty bookings list.
+5. Check that the database contains no booking for the recorded slot ID.
+
+**Expected results:** Booking a past slot returns `409` with the past-appointment error. The customer has no booking, and no booking is saved for the slot.
+
+**Actual result:** `POST /bookings` for the past slot returned `409` and `{ "error": "This appointment time has passed." }`. `GET /bookings` returned `200` with an empty bookings list, and the slot had zero saved bookings. Verified by [bookings.spec.ts](../api/tests/bookings.spec.ts).
+
 ## TC-07-01: Customer books an available slot
 
 - **Requirement:** AC-07; also checks the booking details shown for AC-09.

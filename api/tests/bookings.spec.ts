@@ -4,6 +4,7 @@ import {
   checkSlotStatus,
   countBookingsForSlot,
   createFutureSlot,
+  createPastSlot,
 } from "./helpers/slots.js";
 import { checkIfBookingIsActive, createActiveBooking } from "./helpers/bookings.js";
 import { addMilliseconds, subHours } from "date-fns";
@@ -102,6 +103,31 @@ test("TC-API-04: Cannot book a slot without being signed in", async ({ request }
 
   // Checking that the slot is still available and no booking was saved
   await checkSlotStatus(request, slot, true);
+  const slotBookings = countBookingsForSlot(slot.id);
+  expect(slotBookings).toBe(0);
+});
+
+test("TC-API-05: Cannot book a slot in the past", async ({ request }) => {
+  // Creating a past slot and signing in a new customer
+  const slot = createPastSlot();
+  await registerAndSignIn(request);
+
+  // Checking that the API rejects the past appointment time
+  const pastSlotBookingResponse = await request.post("/bookings", {
+    data: { slotId: slot.id },
+  });
+  expect(pastSlotBookingResponse.status()).toBe(409);
+  expect(await pastSlotBookingResponse.json()).toEqual({
+    error: "This appointment time has passed.",
+  });
+
+  // Checking that neither the customer nor the slot has a booking
+  const checkBookingsResponse = await request.get("/bookings");
+  expect(checkBookingsResponse.status()).toBe(200);
+  expect(await checkBookingsResponse.json()).toEqual(
+    expect.objectContaining({ bookings: [] }),
+  );
+
   const slotBookings = countBookingsForSlot(slot.id);
   expect(slotBookings).toBe(0);
 });
