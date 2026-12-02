@@ -1,0 +1,27 @@
+- generic [ref=f2e3]:
+  - banner [ref=f2e4]:
+    - link "Appointment Booking" [ref=f2e5] [cursor=pointer]:
+      - /url: /
+    - navigation "Main navigation" [ref=f2e6]:
+      - link "Appointments" [ref=f2e7] [cursor=pointer]:
+        - /url: /
+      - link "My Bookings" [active] [ref=f2e61] [cursor=pointer]:
+        - /url: /bookings
+      - link "Account" [ref=f2e62] [cursor=pointer]:
+        - /url: /account
+  - main [ref=f2e9]:
+    - region "My Bookings" [ref=f2e140]:
+      - generic [ref=f2e141]:
+        - heading "My Bookings" [level=2] [ref=f2e142]
+        - generic [ref=f2e143]: "Time zone: UTC"
+      - list [ref=f2e144]:
+        - listitem [ref=f2e145]:
+          - generic [ref=f2e146]:
+            - strong [ref=f2e147]:
+              - 'link "Appointment #1" [ref=f2e148] [cursor=pointer]':
+                - /url: /bookings/1
+            - generic [ref=f2e149]: Dec 3, 2026, 9:00 AM UTC
+          - generic [ref=f2e150]: Booked
+          - generic [ref=f2e151]:
+            - button "Cancel booking" [disabled] [ref=f2e152]
+            - generic [ref=f2e153]: Bookings can only be cancelled with more than 24 hours' notice.

@@ -3,7 +3,7 @@ import { registerAndSignIn } from "../helpers/auth.js";
 import { createActiveBooking } from "../helpers/bookings.js";
 import { pageSignIn } from "../helpers/ui.js";
 
-test("TC-06-02: signed-out customer cannot revisit bookings", async ({
+test("TC-AI-01: signed-out customer cannot revisit bookings", async ({
   page,
   apiContext,
 }) => {

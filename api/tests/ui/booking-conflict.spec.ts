@@ -3,7 +3,7 @@ import { registerNewAccount } from "../helpers/auth.js";
 import { pageSignIn } from "../helpers/ui.js";
 import { createFutureSlot, formatSlotForUI, openSlot } from "../helpers/slots.js";
 
-test("TC-08-02: customer recovers after a stale slot conflicts", async ({
+test("TC-AI-02: customer books another slot after a stale-view conflict", async ({
   browser,
   apiContext,
 }) => {
@@ -40,7 +40,7 @@ test("TC-08-02: customer recovers after a stale slot conflicts", async ({
     await expect(staleCardB.getByText("Available", { exact: true })).toBeVisible();
     await expect(staleCardB.getByRole("button", { name: "Book" })).toBeVisible();
 
-    // Booking stale slot with account A and ensuring it was successfully booked
+    // Booking the shared slot from A's page
     const staleBookingResponsePromise = pageA.waitForResponse(
       (response) =>
         new URL(response.url()).pathname === "/api/bookings" &&
@@ -62,7 +62,7 @@ test("TC-08-02: customer recovers after a stale slot conflicts", async ({
     await expect(staleCardB.getByText("Available", { exact: true })).toBeVisible();
     await expect(staleCardB.getByRole("button", { name: "Book" })).toBeVisible();
 
-    // Attempting to book stale card with account B
+    // Attempting to book from B's stale card
     const staleAttemptResponsePromise = pageB.waitForResponse(
       (response) =>
         new URL(response.url()).pathname === "/api/bookings" &&

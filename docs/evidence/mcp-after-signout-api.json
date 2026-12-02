@@ -1,0 +1,8 @@
+{
+  "method": "GET",
+  "path": "/api/bookings",
+  "status": 401,
+  "body": {
+    "error": "Sign in to view your bookings."
+  }
+}

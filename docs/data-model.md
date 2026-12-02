@@ -1,29 +1,12 @@
-# Booking Data Model
+# Data Model
 
-The app stores accounts, sessions, appointment slots, and bookings. Each booking connects one account to one slot. The provider has one appointment type, so a separate service table is not needed for this version.
+Each booking belongs to one account and one appointment slot. An account can have many bookings. A slot can have a cancelled booking in its history, but only one active booking at a time.
 
-| Table | Fields | Purpose |
+| Table | Key fields | Purpose |
 | --- | --- | --- |
-| `accounts` | `id`, `name`, `email`, `password_hash`, `created_at` | Stores customer identity and sign-in details. |
-| `sessions` | `token_hash`, `account_id`, `created_at`, `expires_at` | Stores sign-ins. The browser holds the token; the database stores its hash. |
-| `slots` | `id`, `starts_at_utc` | Stores a bookable appointment start time. Every slot lasts 30 minutes. |
-| `bookings` | `id`, `account_id`, `slot_id`, `status`, `created_at`, `cancelled_at` | Records who booked a slot and whether that booking is active or cancelled. |
+| `accounts` | `id`, `name`, `email`, `password_hash` | Stores customers. Email is unique; passwords are stored as hashes. |
+| `sessions` | `token_hash`, `account_id`, `expires_at` | Connects a signed-in session to an account. Sign-out removes the current session. |
+| `slots` | `id`, `starts_at_utc` | Stores appointment start times. |
+| `bookings` | `id`, `account_id`, `slot_id`, `status`, `cancelled_at` | Records active and cancelled bookings. Cancelled rows remain for My Bookings history. |
 
-`account_id` refers to `accounts.id`. `slot_id` refers to `slots.id`. One account can have many bookings and sessions. One slot can have several bookings over time, but no more than one can be active at once. Each booking belongs to exactly one account and one slot.
-
-## Data Rules
-
-- Accounts, slots, and bookings each have a unique `id`. Account email addresses are unique.
-- Sessions use a unique token hash and expire after seven days. Signing out removes only the current session.
-- A booking must refer to an existing account and slot.
-- Booking status is either `active` or `cancelled`.
-- The database prevents more than one active booking for the same slot. This protects against two booking requests arriving together.
-- Cancelling a booking changes its status to `cancelled` and records `cancelled_at`. The record remains so My Bookings can show its history. The slot becomes available if no active booking remains.
-
-## Server Checks
-
-Before creating a booking, the server checks that the customer is signed in and the slot is in the future. The database's one-active-booking rule decides availability when two requests arrive together.
-
-Before cancelling, the server checks that the signed-in account owns the booking, the booking is active, and the appointment starts more than 24 hours from the current server time. A rejected cancellation leaves the booking unchanged.
-
-Slot times are stored as precise UTC times. The app displays them in the provider's configured time zone. The 24-hour cutoff compares the slot start with the current server time, so the customer's location does not change the result.
+The partial unique index `one_active_booking_per_slot` in [schema.sql](../api/schema.sql) blocks a second active booking for the same slot. This is the rule tested by two-customer booking checks. The slot time is stored in UTC and displayed in the provider's configured time zone. Cancellation compares the slot start with the server's current time, so the customer's location does not change the 24-hour cutoff.

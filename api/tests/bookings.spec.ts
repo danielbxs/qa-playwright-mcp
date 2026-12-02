@@ -165,7 +165,7 @@ test("TC-API-06: Signed-out customer cannot cancel a booking", async ({ playwrig
   }
 });
 
-test("TC-08-01: two customers cannot book the same slot", async ({
+test("TC-08-01: competing requests create only one booking", async ({
   request,
   secondContext,
 }) => {
@@ -239,7 +239,7 @@ test("TC-10-01: another customer cannot view booking details", async ({
   await registerAndSignIn(contextA);
   await registerAndSignIn(contextB);
 
-  // Creating valid booking as customer A and checking it was created successfully
+  // Creating a booking owned by customer A
   const { booking: booked, bookingDetails } = await createActiveBooking(contextA);
 
   // Attempting to view account A's booking with account B
@@ -256,7 +256,7 @@ test("TC-10-01: another customer cannot view booking details", async ({
   const missingIdCheckDetails = await missingIdCheckResponse.json();
   expect(missingIdCheckDetails).toEqual({ error: "Booking not found." });
 
-  // Ensuring account A's booking is still unchanged after B viewing it
+  // Checking that A can still view the unchanged booking
   const unchangedBookingResponse = await contextA.get(`/bookings/${booked.id}`);
   expect(unchangedBookingResponse.status()).toBe(200);
   const unchangedBookingDetails = await unchangedBookingResponse.json();
@@ -274,16 +274,16 @@ test("TC-10-02: another customer cannot cancel a booking", async ({
   await registerAndSignIn(contextA);
   await registerAndSignIn(contextB);
 
-  // Creating valid booking as customer A and checking it was created successfully
+  // Creating a booking owned by customer A
   const { slot, booking: booked, bookingDetails } = await createActiveBooking(contextA);
 
-  // Attempting to cancel customer A's booking with customer B's
+  // Attempting to cancel A's booking from B's context
   const cancelAttemptResponse = await contextB.post(`/bookings/${booked.id}/cancel`);
   expect(cancelAttemptResponse.status()).toBe(404);
   const cancelAttemptError = await cancelAttemptResponse.json();
   expect(cancelAttemptError).toEqual({ error: "Booking not found." });
 
-  // Attempting to cancel an inexisting booking as customer B
+  // Attempting to cancel a nonexistent booking from B's context
   const invalidCancelAttemptResponse = await contextB.post(
     `/bookings/${Number.MAX_SAFE_INTEGER}/cancel`,
   );
@@ -291,28 +291,28 @@ test("TC-10-02: another customer cannot cancel a booking", async ({
   const invalidCancelAttemptError = await invalidCancelAttemptResponse.json();
   expect(invalidCancelAttemptError).toEqual(cancelAttemptError);
 
-  // Ensure booking created by customer A stays unchanged and active
+  // Checking that A's booking remains active and unchanged
   const unchangedBookingResponse = await contextA.get(`/bookings/${booked.id}`);
   expect(unchangedBookingResponse.status()).toBe(200);
   const unchangedBookingDetails = await unchangedBookingResponse.json();
   expect(unchangedBookingDetails).toEqual(bookingDetails);
 
-  // Ensure the slot which was booked remains unavailable
+  // Checking that the slot remains unavailable
   await checkSlotStatus(request, slot, false);
 });
 
-test("TC-13-01: Cancellation is rejected at and below the 24-hour cutoff", async ({
+test("TC-13-01: cancellation fails at 24 hours and one millisecond later", async ({
   request,
 }) => {
   // Registering, signing in, and creating an active booking
   await registerAndSignIn(request);
   const { slot, booking } = await createActiveBooking(request);
 
-  // Getting the start time, and calculating timestamp for exactly 24h before the booking start time
+  // Setting the test clock to exactly 24 hours before the appointment
   const startMs = new Date(slot.startsAtUtc).getTime();
   const exactly24HoursBefore = subHours(startMs, 24);
 
-  // Ensuring cancellation fails at exactly 24h
+  // Checking that cancellation fails at the exact cutoff
   const exactCancellationResponse = await request.post(`/bookings/${booking.id}/cancel`, {
     headers: { "x-test-now": exactly24HoursBefore.toISOString() },
   });
@@ -321,13 +321,11 @@ test("TC-13-01: Cancellation is rejected at and below the 24-hour cutoff", async
     error: "Bookings require more than 24 hours' cancellation notice.",
   });
 
-  // Checking if booking is active
+  // Checking that the booking remains active and the slot unavailable
   await checkIfBookingIsActive(request, booking.id, slot.id, slot.startsAtUtc);
-
-  // Checking if slot remains unavailable
   await checkSlotStatus(request, slot, false);
 
-  // Ensuring cancellation fails after 24h
+  // Moving the test clock one millisecond past the cutoff
   const oneMillisecondInsideCutoff = addMilliseconds(exactly24HoursBefore, 1);
 
   const afterCancellationResponse = await request.post(`/bookings/${booking.id}/cancel`, {
@@ -338,9 +336,7 @@ test("TC-13-01: Cancellation is rejected at and below the 24-hour cutoff", async
     error: "Bookings require more than 24 hours' cancellation notice.",
   });
 
-  // Checking if booking is active
+  // Checking that the failed request did not change the booking or slot
   await checkIfBookingIsActive(request, booking.id, slot.id, slot.startsAtUtc);
-
-  // Checking if slot remains unavailable
   await checkSlotStatus(request, slot, false);
 });

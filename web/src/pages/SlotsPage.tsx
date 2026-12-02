@@ -93,7 +93,7 @@ export function SlotsPage({ account, onSessionExpired }: Props) {
         <div className="intro">
           <h1>Find a time that works for you</h1>
           <p className="intro-copy">
-            Choose a date to see available 30-minute appointments. Times are shown in the
+            Choose a date to see available appointments. Times are shown in the
             provider's time zone.
           </p>
         </div>

@@ -1,40 +1,209 @@
-# Booking API Contract
+# API Contract
 
-The API identifies a signed-in customer from their session. Booking requests do not include an account ID. The date query uses `YYYY-MM-DD`. Appointment start times in responses use UTC. Registration creates an account; sign-in starts a session.
+Each section keeps an endpoint's input, successful response, and errors together. The JSON values below are examples. IDs, dates, and account details change with the data. Field names, status codes, and error messages match the API. The browser sends the same requests through Vite's `/api` proxy, so browser URLs begin with `/api` while direct API URLs do not.
 
-## Requests
+Signing in sets an HTTP-only `booking_session` cookie. The browser sends it with later requests. Registration does not create a session. Booking requests contain a slot ID, never an account ID; the server gets the account from the cookie. Appointment start times are returned in UTC, and `timeZone` tells the UI how to display them.
 
-| Operation | Method and path | Sign-in | Input |
-| --- | --- | --- | --- |
-| Create an account | `POST /auth/register` | No | Name, email address, and password in the request body. |
-| Sign in | `POST /auth/signin` | No | Email address and password in the request body. |
-| Sign out | `POST /auth/signout` | Yes | None. The session cookie identifies the customer. |
-| View current account | `GET /auth/me` | Yes | None. The session cookie identifies the customer. |
-| View provider settings | `GET /config` | No | None. |
-| View slots | `GET /slots?date=YYYY-MM-DD` | No | A date in `YYYY-MM-DD` format. |
-| Book a slot | `POST /bookings` | Yes | Slot ID in the request body. The server gets the customer from the session and the time from the slot. |
-| View My Bookings | `GET /bookings` | Yes | None. The session identifies the customer. |
-| View one booking | `GET /bookings/{id}` | Yes | Booking ID in the path. The server checks that the booking belongs to the signed-in customer. |
-| Cancel a booking | `POST /bookings/{id}/cancel` | Yes | Booking ID in the path. No request body. The server checks ownership and the cancellation cutoff. |
+## `POST /auth/register`
 
-## Responses
+No session required. Names contain letters and spaces. Email must be valid and unused. Passwords are 8 to 128 characters and must contain a non-space character.
 
-| Operation | Success | Errors |
-| --- | --- | --- |
-| Create an account | **201:** Account created. No session is started. | **400:** Required details are missing or invalid. **409:** Email address is already in use. |
-| Sign in | **200:** Sign-in succeeds and the server sets a session cookie. | **400:** Required details are missing or malformed. **401:** Email address or password is incorrect. The response does not say which one. |
-| Sign out | **200:** Session is invalidated. The old cookie can no longer access protected endpoints. | **401:** No valid session. |
-| View current account | **200:** The signed-in account's ID, name, and email address. | **401:** No valid session. |
-| View provider settings | **200:** Provider time zone and the next date in that time zone. | None. |
-| View slots | **200:** Date, time zone, and slots with ID, start time, and availability. A valid date with no slots returns an empty list. | **400:** Date is missing or invalid. |
-| Book a slot | **201:** New booking ID, slot ID, and `active` status. | **400:** Slot ID is missing or invalid. **401:** Not signed in. **404:** Slot does not exist. **409:** Slot is already booked or its start time has passed; no booking is created. |
-| View My Bookings | **200:** Provider time zone and only that customer's bookings, with booking ID, slot ID, start time, status, and whether cancellation is currently allowed. An account with no bookings receives an empty list. | **401:** Not signed in. |
-| View one booking | **200:** The customer's booking, with booking ID, slot ID, start time, status, whether cancellation is currently allowed, and the provider time zone. | **401:** Not signed in. **404:** Booking does not exist or belongs to another customer. |
-| Cancel a booking | **200:** Booking ID, slot ID, `cancelled` status, and `canCancel: false`. The slot becomes available again. | **401:** Not signed in. **404:** Booking does not exist or belongs to another customer. **409:** Booking is already cancelled, or its start time is exactly 24 hours away or less. No booking or slot state changes. |
+Request body:
 
-`GET /bookings` does not accept an account ID, so a customer cannot select another account's list through this endpoint.
+```json
+{ "name": "John Doe", "email": "john@email.com", "password": "password123" }
+```
 
-For both endpoints with a booking ID, a missing booking and another customer's booking return the same `404` response. The API does not reveal whether another customer's booking exists.
+`201` response. No session cookie is set:
 
-Registration and sign-in validation errors include a `field` value of `name`, `email`, or `password` when one input needs correction. An incorrect email or password at sign-in remains a general `401` error without a field value.
+```json
+{ "id": 1, "name": "John Doe", "email": "john@email.com" }
+```
 
+| Status | When                                    | Response JSON                                                                 |
+| ------ | --------------------------------------- | ----------------------------------------------------------------------------- |
+| `400`  | Body is not an object                   | `{"error":"Name, email, and password are required."}`                         |
+| `400`  | Name is missing or blank                | `{"error":"Name is required.","field":"name"}`                                |
+| `400`  | Name contains an invalid character      | `{"error":"Name can contain letters and spaces only.","field":"name"}`        |
+| `400`  | Email is missing or malformed           | `{"error":"Enter a valid email address.","field":"email"}`                    |
+| `400`  | Password is outside 8 to 128 characters | `{"error":"Password must be 8 to 128 characters.","field":"password"}`        |
+| `400`  | Password contains only spaces           | `{"error":"Password must contain a non-space character.","field":"password"}` |
+| `409`  | Email is already registered             | `{"error":"Email address is already in use.","field":"email"}`                |
+
+The `field` value lets the UI place the message beside the relevant input. Email is stored in lowercase.
+
+## `POST /auth/signin`
+
+No session required. Request body:
+
+```json
+{ "email": "alex@example.test", "password": "password123" }
+```
+
+`200` response. The server also sets the `booking_session` cookie:
+
+```json
+{ "account": { "id": 1, "name": "Alex Rivera", "email": "alex@example.test" } }
+```
+
+| Status | When                           | Response JSON                                              |
+| ------ | ------------------------------ | ---------------------------------------------------------- |
+| `400`  | Body is not an object          | `{"error":"Email and password are required."}`             |
+| `400`  | Email is missing or malformed  | `{"error":"Enter a valid email address.","field":"email"}` |
+| `400`  | Password is missing or empty   | `{"error":"Password is required.","field":"password"}`     |
+| `401`  | Email or password is incorrect | `{"error":"Incorrect email or password."}`                 |
+
+The `401` response does not identify which credential was wrong.
+
+## `POST /auth/signout`
+
+Session required. No request body. `200` response:
+
+```json
+{ "message": "Signed out." }
+```
+
+The server clears the cookie and invalidates the current session. Without a valid session, it returns `401` with `{"error":"No valid session."}`.
+
+## `GET /auth/me`
+
+Session required. No request body. `200` response:
+
+```json
+{ "account": { "id": 1, "name": "Alex Rivera", "email": "alex@example.test" } }
+```
+
+Without a valid session, it returns `401` with `{"error":"No valid session."}`. The UI uses this endpoint to check whether a customer is signed in.
+
+## `GET /config`
+
+Public endpoint. `200` response:
+
+```json
+{ "timeZone": "UTC", "defaultDate": "2030-04-15" }
+```
+
+`defaultDate` is the next date in the provider's configured time zone. The example date changes when the server runs.
+
+## `GET /slots?date=YYYY-MM-DD`
+
+Public endpoint. The query value is a real calendar date in `YYYY-MM-DD` format. `200` response:
+
+```json
+{
+  "date": "2030-04-15",
+  "timeZone": "UTC",
+  "slots": [
+    { "id": 7, "startsAtUtc": "2030-04-15T09:00:00.000Z", "available": true },
+    { "id": 8, "startsAtUtc": "2030-04-15T10:00:00.000Z", "available": false }
+  ]
+}
+```
+
+An unseeded date returns `200` with `"slots":[]`.
+
+| Status | When                                         | Response JSON                                     |
+| ------ | -------------------------------------------- | ------------------------------------------------- |
+| `400`  | Date is missing or empty                     | `{"error":"Invalid date type or empty"}`          |
+| `400`  | Format is not `YYYY-MM-DD`                   | `{"error":"Invalid date format. Use YYYY-MM-DD"}` |
+| `400`  | Date has the right format but does not exist | `{"error":"Date provided is not a real date"}`    |
+
+`available` is `false` when the slot has an active booking. Cancelled bookings do not block it.
+
+## `POST /bookings`
+
+Session required. Request body:
+
+```json
+{ "slotId": 7 }
+```
+
+`201` response:
+
+```json
+{ "id": 12, "slotId": 7, "status": "active" }
+```
+
+| Status | When                                             | Response JSON                                    |
+| ------ | ------------------------------------------------ | ------------------------------------------------ |
+| `400`  | Slot ID is missing, non-integer, or not positive | `{"error":"A valid slot ID is required."}`       |
+| `401`  | No valid session                                 | `{"error":"Sign in to book an appointment."}`    |
+| `404`  | Slot does not exist                              | `{"error":"Slot not found."}`                    |
+| `409`  | Slot start has passed                            | `{"error":"This appointment time has passed."}`  |
+| `409`  | Slot already has an active booking               | `{"error":"This slot has already been booked."}` |
+
+The database allows no more than one active booking for a slot, including when two customers submit requests close together. A rejected request creates no booking.
+
+## `GET /bookings`
+
+Session required. Returns only the signed-in customer's bookings. No account ID is accepted. `200` response:
+
+```json
+{
+  "timeZone": "UTC",
+  "bookings": [
+    {
+      "id": 12,
+      "slotId": 7,
+      "startsAtUtc": "2030-04-15T09:00:00.000Z",
+      "status": "active",
+      "canCancel": true
+    }
+  ]
+}
+```
+
+An account with no bookings receives `"bookings":[]`. Without a valid session, the response is `401` with `{"error":"Sign in to view your bookings."}`.
+
+## `GET /bookings/{id}`
+
+Session required. The booking ID is in the path. `200` response for its owner:
+
+```json
+{
+  "id": 12,
+  "slotId": 7,
+  "startsAtUtc": "2030-04-15T09:00:00.000Z",
+  "status": "active",
+  "canCancel": true,
+  "timeZone": "UTC"
+}
+```
+
+| Status | When                                                                  | Response JSON                                |
+| ------ | --------------------------------------------------------------------- | -------------------------------------------- |
+| `401`  | No valid session                                                      | `{"error":"Sign in to view your bookings."}` |
+| `404`  | Booking ID is invalid, does not exist, or belongs to another customer | `{"error":"Booking not found."}`             |
+
+The same `404` response for missing and other-owned bookings avoids revealing whether another customer's booking exists.
+
+## `POST /bookings/{id}/cancel`
+
+Session required. The booking ID is in the path. No request body. Cancellation is allowed only when the appointment starts more than 24 hours from the server's current time. `200` response:
+
+```json
+{
+  "id": 12,
+  "slotId": 7,
+  "startsAtUtc": "2030-04-15T09:00:00.000Z",
+  "status": "cancelled",
+  "canCancel": false
+}
+```
+
+| Status | When                                                                  | Response JSON                                                           |
+| ------ | --------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `401`  | No valid session                                                      | `{"error":"Sign in to cancel a booking."}`                              |
+| `404`  | Booking ID is invalid, does not exist, or belongs to another customer | `{"error":"Booking not found."}`                                        |
+| `409`  | Booking is already cancelled                                          | `{"error":"This booking has already been cancelled."}`                  |
+| `409`  | Start time is exactly 24 hours away or sooner                         | `{"error":"Bookings require more than 24 hours' cancellation notice."}` |
+
+Successful cancellation keeps the booking record with `cancelled` status and makes its slot available again. A rejected cancellation leaves both unchanged.
+
+## `GET /health`
+
+Public readiness endpoint used by the test runner. `200` response:
+
+```json
+{ "status": "ok" }
+```

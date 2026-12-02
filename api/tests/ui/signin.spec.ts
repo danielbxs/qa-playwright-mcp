@@ -2,8 +2,8 @@ import { expect, test } from "./fixtures.js";
 import { makeCredentials, registerNewAccount } from "../helpers/auth.js";
 import { pageSignIn } from "../helpers/ui.js";
 
-test("TC-04-01: sign in can view my bookings", async ({ page, apiContext }) => {
-  // Registering new account
+test("TC-04-01: customer signs in and opens My Bookings", async ({ page, apiContext }) => {
+  // Registering an account without signing in the browser
   const { email, password } = await registerNewAccount(apiContext);
 
   // Opening the sign-in form and entering the registered credentials
