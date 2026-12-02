@@ -78,8 +78,8 @@ test("TC-08-02: customer recovers after a stale slot conflicts", async ({
     await expect(staleCardB.getByRole("button", { name: "Book" })).not.toBeVisible();
     await expect(staleCardB).toContainText("Booked");
 
-    // Selecting another available slot for account B
-    const recoverySlotCard = await openSlot(recoverySlot, pageB);
+    // Selecting another available slot without reloading account B's page
+    const recoverySlotCard = await openSlot(recoverySlot, pageB, false);
     await expect(recoverySlotCard).toBeVisible();
     const { date: recoverySlotDisplayDate, time: recoverySlotTime } =
       formatSlotForUI(recoverySlot);

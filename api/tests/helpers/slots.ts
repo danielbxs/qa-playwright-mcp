@@ -105,9 +105,15 @@ export async function checkSlotStatus(
     available: isAvailable,
   });
 }
-export async function openSlot(slot: Slot, page: Page): Promise<Locator> {
+export async function openSlot(
+  slot: Slot,
+  page: Page,
+  navigate: boolean = true,
+): Promise<Locator> {
   const slotDate = slot.startsAtUtc.slice(0, 10);
-  await page.goto("/");
+  if (navigate) {
+    await page.goto("/");
+  }
   const dateField = page.getByLabel("Date");
   await dateField.fill(slotDate);
   await expect(dateField).toHaveValue(slotDate);
