@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures.js";
 import { makeCredentials, registerNewAccount } from "../helpers/auth.js";
 import { pageRegister } from "../helpers/ui.js";
 
@@ -159,63 +159,56 @@ for (const entry of invalidCases) {
 
 test("TC-03-03: Registration rejects an email already in use", async ({
   page,
-  playwright,
+  apiContext,
 }) => {
   // Preparing the original account in a separate request context
-  const apiContext = await playwright.request.newContext({
-    baseURL: "http://127.0.0.1:3001",
+  const originalAccount = await registerNewAccount(apiContext);
+  const attemptedName = "Other Name";
+  const attemptedPassword = "different-password123";
+
+  // Attempting to register the existing email through the browser
+  const attemptedRegistrationResponse = await pageRegister(
+    page,
+    attemptedName,
+    originalAccount.email,
+    attemptedPassword,
+    409,
+  );
+  expect(await attemptedRegistrationResponse.json()).toEqual({
+    field: "email",
+    error: "Email address is already in use.",
   });
 
-  try {
-    const originalAccount = await registerNewAccount(apiContext);
-    const attemptedName = "Other Name";
-    const attemptedPassword = "different-password123";
+  // Checking the email error appears and registration stays open
+  const emailField = page.getByLabel("Email");
+  await expect(emailField).toHaveAttribute("aria-invalid", "true");
+  await expect(emailField).toHaveAttribute("aria-describedby", "email-error");
+  const emailNotice = page.locator("#email-error");
+  await expect(emailNotice).toBeVisible();
+  await expect(emailNotice).toHaveText("Email address is already in use.");
+  await expect(emailNotice).toHaveAttribute("role", "alert");
+  await expect(page).toHaveURL("/auth/register");
 
-    // Attempting to register the existing email through the browser
-    const attemptedRegistrationResponse = await pageRegister(
-      page,
-      attemptedName,
-      originalAccount.email,
-      attemptedPassword,
-      409,
-    );
-    expect(await attemptedRegistrationResponse.json()).toEqual({
-      field: "email",
-      error: "Email address is already in use.",
-    });
+  // Checking the rejected attempt did not sign in the browser
+  const notSignedCheck = await page.request.get("/api/auth/me");
+  expect(notSignedCheck.status()).toBe(401);
 
-    // Checking the email error appears and registration stays open
-    const emailField = page.getByLabel("Email");
-    await expect(emailField).toHaveAttribute("aria-invalid", "true");
-    await expect(emailField).toHaveAttribute("aria-describedby", "email-error");
-    const emailNotice = page.locator("#email-error");
-    await expect(emailNotice).toBeVisible();
-    await expect(emailNotice).toHaveText("Email address is already in use.");
-    await expect(emailNotice).toHaveAttribute("role", "alert");
-    await expect(page).toHaveURL("/auth/register");
+  // Checking the attempted password did not replace the original
+  const wrongPasswordSignInCheck = await apiContext.post("/auth/signin", {
+    data: { email: originalAccount.email, password: attemptedPassword },
+  });
+  expect(wrongPasswordSignInCheck.status()).toBe(401);
+  expect(await wrongPasswordSignInCheck.json()).toEqual({
+    error: "Incorrect email or password.",
+  });
 
-    // Checking the rejected attempt did not sign in the browser
-    const notSignedCheck = await page.request.get("/api/auth/me");
-    expect(notSignedCheck.status()).toBe(401);
+  // Checking the original credentials still sign in successfully
+  const successfulSignInCheck = await apiContext.post("/auth/signin", {
+    data: { email: originalAccount.email, password: originalAccount.password },
+  });
+  expect(successfulSignInCheck.status()).toBe(200);
+  expect((await successfulSignInCheck.json()).account.email).toBe(
+    originalAccount.email,
+  );
 
-    // Checking the attempted password did not replace the original
-    const wrongPasswordSignInCheck = await apiContext.post("/auth/signin", {
-      data: { email: originalAccount.email, password: attemptedPassword },
-    });
-    expect(wrongPasswordSignInCheck.status()).toBe(401);
-    expect(await wrongPasswordSignInCheck.json()).toEqual({
-      error: "Incorrect email or password.",
-    });
-
-    // Checking the original credentials still sign in successfully
-    const successfulSignInCheck = await apiContext.post("/auth/signin", {
-      data: { email: originalAccount.email, password: originalAccount.password },
-    });
-    expect(successfulSignInCheck.status()).toBe(200);
-    expect((await successfulSignInCheck.json()).account.email).toBe(
-      originalAccount.email,
-    );
-  } finally {
-    await apiContext.dispose();
-  }
 });

@@ -1,17 +1,13 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures.js";
 import { registerNewAccount } from "../helpers/auth.js";
 import { pageSignIn } from "../helpers/ui.js";
 import { createFutureSlot } from "../helpers/slots.js";
 
 test("TC-08-02: customer recovers after a stale slot conflicts", async ({
   browser,
-  playwright,
+  apiContext,
 }) => {
-  // Creating setup context, A and B browser contexts and new pages
-  const setupContext = await playwright.request.newContext({
-    baseURL: "http://127.0.0.1:3001",
-  });
-
+  // Creating separate A and B browser contexts and pages
   const contextA = await browser.newContext({ baseURL: "http://127.0.0.1:5173" });
   const contextB = await browser.newContext({ baseURL: "http://127.0.0.1:5173" });
 
@@ -20,8 +16,8 @@ test("TC-08-02: customer recovers after a stale slot conflicts", async ({
 
   try {
     // Registering accounts A and B, signing in, and creating slots
-    const { email: emailA, password: passwordA } = await registerNewAccount(setupContext);
-    const { email: emailB, password: passwordB } = await registerNewAccount(setupContext);
+    const { email: emailA, password: passwordA } = await registerNewAccount(apiContext);
+    const { email: emailB, password: passwordB } = await registerNewAccount(apiContext);
 
     await pageSignIn(pageA, emailA, passwordA);
     await pageSignIn(pageB, emailB, passwordB);
@@ -172,7 +168,6 @@ test("TC-08-02: customer recovers after a stale slot conflicts", async ({
     const recoveryBookingStatus = pageB.locator(".booking-status");
     await expect(recoveryBookingStatus).toHaveText("Booked");
   } finally {
-    await setupContext.dispose();
     await contextA.close();
     await contextB.close();
   }
