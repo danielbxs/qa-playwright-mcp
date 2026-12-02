@@ -1,11 +1,16 @@
-import { expect, type APIRequestContext } from "@playwright/test";
+import {
+  expect,
+  type Page,
+  type APIRequestContext,
+  type Locator,
+} from "@playwright/test";
 import { DatabaseSync } from "node:sqlite";
 
 export type Slot = { id: number; startsAtUtc: string };
 type ApiSlot = { id: number; startsAtUtc: string; available: boolean };
 
 type SlotWindow = { earliestHoursAhead: number; latestHoursAhead: number };
-
+type FormattedSlot = { date: string; time: string };
 export function createFutureSlot(
   window: SlotWindow = { earliestHoursAhead: 7 * 24, latestHoursAhead: 7 * 24 + 100 },
 ): Slot {
@@ -99,4 +104,28 @@ export async function checkSlotStatus(
     startsAtUtc: slot.startsAtUtc,
     available: isAvailable,
   });
+}
+export async function openSlot(slot: Slot, page: Page): Promise<Locator> {
+  const slotDate = slot.startsAtUtc.slice(0, 10);
+  await page.goto("/");
+  const dateField = page.getByLabel("Date");
+  await dateField.fill(slotDate);
+  await expect(dateField).toHaveValue(slotDate);
+  const slotCard = page.getByTestId(`slot-${slot.id}`);
+  return slotCard;
+}
+
+export function formatSlotForUI(slot: Slot): FormattedSlot {
+  const date = new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  }).format(new Date(slot.startsAtUtc));
+
+  const time = new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+  }).format(new Date(slot.startsAtUtc));
+
+  return { date, time };
 }

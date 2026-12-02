@@ -6,13 +6,13 @@ test("TC-04-01: sign in can view my bookings", async ({ page, apiContext }) => {
   // Registering new account
   const { email, password } = await registerNewAccount(apiContext);
 
-  // Navigate to sign in and filling inputs
+  // Opening the sign-in form and entering the registered credentials
   await page.goto("/auth/signin");
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
 
-  // Waiting for API response and asserting success
+  // Submitting sign-in and checking the API response
   const responsePromise = page.waitForResponse("/api/auth/signin");
   await page.getByRole("button", { name: "Sign in" }).click();
   const response = await responsePromise;
@@ -28,7 +28,6 @@ test("TC-04-01: sign in can view my bookings", async ({ page, apiContext }) => {
   await expect(page).toHaveURL("/bookings");
   await expect(page.getByRole("heading", { name: "My Bookings" })).toBeVisible();
   await expect(page.getByText("You have no bookings yet.")).toBeVisible();
-
 });
 
 const invalidCredentials = [
@@ -73,7 +72,9 @@ for (const credential of invalidCredentials) {
     await expect(formNotice).toHaveText("Incorrect email or password.");
     await expect(formNotice).toHaveAttribute("role", "alert");
     await expect(page).toHaveURL("/auth/signin");
-    await expect(page.getByRole("link", { name: "My Bookings", exact: true })).not.toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "My Bookings", exact: true }),
+    ).not.toBeVisible();
 
     // Checking protected API routes still reject the browser session
     const noSessionResponse = await page.request.get("/api/auth/me");
@@ -93,6 +94,5 @@ for (const credential of invalidCredentials) {
       .getByRole("link", { name: "Sign in" });
     await expect(signInRequiredLink).toBeVisible();
     await expect(signInRequiredLink).toHaveAttribute("href", "/auth/signin");
-
   });
 }

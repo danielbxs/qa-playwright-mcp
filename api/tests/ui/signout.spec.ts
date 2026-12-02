@@ -1,6 +1,7 @@
 import { expect, test } from "./fixtures.js";
 import { registerAndSignIn } from "../helpers/auth.js";
 import { createActiveBooking } from "../helpers/bookings.js";
+import { pageSignIn } from "../helpers/ui.js";
 
 test("TC-06-02: signed-out customer cannot revisit bookings", async ({
   page,
@@ -10,17 +11,8 @@ test("TC-06-02: signed-out customer cannot revisit bookings", async ({
   const { email, password } = await registerAndSignIn(apiContext);
   const { bookingDetails } = await createActiveBooking(apiContext);
 
-  // Navigating to sign in and filling inputs
-  await page.goto("/auth/signin");
-  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-
-  // Waiting for API response and asserting success
-  const signInResponsePromise = page.waitForResponse("/api/auth/signin");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  const response = await signInResponsePromise;
-  expect(response.status()).toBe(200);
+  // Signing in through the browser before checking the owned booking
+  await pageSignIn(page, email, password);
 
   // Navigating to My Bookings, ensuring correct booking link is available
   const myBookingsLink = page
@@ -73,5 +65,4 @@ test("TC-06-02: signed-out customer cannot revisit bookings", async ({
   await expect(unauthenticatedSignInLink).toBeVisible();
   await expect(unauthenticatedSignInLink).toHaveAttribute("href", "/auth/signin");
   await expect(bookingLink).not.toBeVisible();
-
 });

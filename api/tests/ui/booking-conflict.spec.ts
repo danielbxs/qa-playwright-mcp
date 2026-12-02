@@ -1,7 +1,7 @@
 import { test, expect } from "./fixtures.js";
 import { registerNewAccount } from "../helpers/auth.js";
 import { pageSignIn } from "../helpers/ui.js";
-import { createFutureSlot } from "../helpers/slots.js";
+import { createFutureSlot, formatSlotForUI, openSlot } from "../helpers/slots.js";
 
 test("TC-08-02: customer recovers after a stale slot conflicts", async ({
   browser,
@@ -25,33 +25,16 @@ test("TC-08-02: customer recovers after a stale slot conflicts", async ({
     const staleSlot = createFutureSlot();
     const recoverySlot = createFutureSlot();
 
-    // Checking if stale slot is available on both pages
-    const staleSlotDate = staleSlot.startsAtUtc.slice(0, 10);
-    const slotDateFormatter = new Intl.DateTimeFormat("en-US", {
-      hour: "numeric",
-      minute: "2-digit",
-      timeZone: "UTC",
-    });
-
-    const staleSlotTime = slotDateFormatter.format(new Date(staleSlot.startsAtUtc));
-    const staleSlotDisplayDate = new Intl.DateTimeFormat("en-US", {
-      dateStyle: "medium",
-      timeZone: "UTC",
-    }).format(new Date(staleSlot.startsAtUtc));
-
-    await pageA.goto("/");
-    await pageA.getByLabel("Date").fill(staleSlotDate);
-
-    const staleCardA = pageA.getByTestId(`slot-${staleSlot.id}`);
+    // Selecting the stale slot on both pages before either customer books it
+    const staleCardA = await openSlot(staleSlot, pageA);
     await expect(staleCardA).toBeVisible();
+    const { date: staleSlotDisplayDate, time: staleSlotTime } =
+      formatSlotForUI(staleSlot);
     await expect(staleCardA).toContainText(staleSlotTime);
     await expect(staleCardA.getByText("Available", { exact: true })).toBeVisible();
     await expect(staleCardA.getByRole("button", { name: "Book" })).toBeVisible();
 
-    await pageB.goto("/");
-    await pageB.getByLabel("Date").fill(staleSlotDate);
-
-    const staleCardB = pageB.getByTestId(`slot-${staleSlot.id}`);
+    const staleCardB = await openSlot(staleSlot, pageB);
     await expect(staleCardB).toBeVisible();
     await expect(staleCardB).toContainText(staleSlotTime);
     await expect(staleCardB.getByText("Available", { exact: true })).toBeVisible();
@@ -95,20 +78,16 @@ test("TC-08-02: customer recovers after a stale slot conflicts", async ({
     await expect(staleCardB.getByRole("button", { name: "Book" })).not.toBeVisible();
     await expect(staleCardB).toContainText("Booked");
 
-    // Booking recovery slot with account B and ensuring it was booked successfully
-    const recoverySlotDate = recoverySlot.startsAtUtc.slice(0, 10);
-    const recoverySlotTime = slotDateFormatter.format(new Date(recoverySlot.startsAtUtc));
-    const recoverySlotDisplayDate = new Intl.DateTimeFormat("en-US", {
-      dateStyle: "medium",
-      timeZone: "UTC",
-    }).format(new Date(recoverySlot.startsAtUtc));
-    await pageB.getByLabel("Date").fill(recoverySlotDate);
-    const recoverySlotCard = pageB.getByTestId(`slot-${recoverySlot.id}`);
+    // Selecting another available slot for account B
+    const recoverySlotCard = await openSlot(recoverySlot, pageB);
     await expect(recoverySlotCard).toBeVisible();
+    const { date: recoverySlotDisplayDate, time: recoverySlotTime } =
+      formatSlotForUI(recoverySlot);
     await expect(recoverySlotCard).toContainText(recoverySlotTime);
     await expect(recoverySlotCard.getByText("Available", { exact: true })).toBeVisible();
     await expect(recoverySlotCard.getByRole("button", { name: "Book" })).toBeVisible();
 
+    // Booking the recovery slot and checking the confirmation
     const recoveryBookingResponsePromise = pageB.waitForResponse(
       (response) =>
         new URL(response.url()).pathname === "/api/bookings" &&
@@ -126,8 +105,7 @@ test("TC-08-02: customer recovers after a stale slot conflicts", async ({
     await expect(recoveryNotice).toContainText(recoverySlotTime);
     await expect(recoverySlotCard).toContainText("Booked");
 
-    // Checking both accounts booking pages and ensuring the bookings were successfully booked
-
+    // Checking each customer sees only their own booking
     // Account A
     await pageA.goto("/bookings");
 

@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures.js";
 import { registerNewAccount } from "../helpers/auth.js";
-import { createFutureSlot } from "../helpers/slots.js";
+import { createFutureSlot, formatSlotForUI, openSlot } from "../helpers/slots.js";
 import { pageSignIn } from "../helpers/ui.js";
 
 test("TC-07-01: Customer can book an available slot", async ({ page, apiContext }) => {
@@ -8,27 +8,12 @@ test("TC-07-01: Customer can book an available slot", async ({ page, apiContext 
   const { email, password } = await registerNewAccount(apiContext);
   const slot = createFutureSlot();
 
-  // Signing in through the browser and selecting the slot date
+  // Signing in through the browser
   await pageSignIn(page, email, password);
-  await page.goto("/");
 
-  const slotDate = slot.startsAtUtc.slice(0, 10);
-  const dateField = page.getByLabel("Date");
-  await dateField.fill(slotDate);
-  await expect(dateField).toHaveValue(slotDate);
-
-  // Checking the selected slot is available to book
-  const slotCard = page.getByTestId(`slot-${slot.id}`);
-  const slotTime = new Intl.DateTimeFormat("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "UTC",
-  }).format(new Date(slot.startsAtUtc));
-  const bookingDate = new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeZone: "UTC",
-  }).format(new Date(slot.startsAtUtc));
-
+  // Selecting the slot date and checking it is available to book
+  const slotCard = await openSlot(slot, page);
+  const { date: bookingDate, time: slotTime } = formatSlotForUI(slot);
   await expect(slotCard.locator(".slot-time")).toHaveText(slotTime);
   const slotStatus = slotCard.locator(".slot-status");
   await expect(slotStatus).toHaveText("Available");
