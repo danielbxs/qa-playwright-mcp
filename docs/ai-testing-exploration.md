@@ -55,3 +55,19 @@ The Playwright MCP exploration identified two UI issues that were corrected:
 2. The booking confirmation showed a numeric date while My Bookings and booking details showed a written date. All three now use the same date and time format.
 
 The booking and cancellation flows completed successfully. Existing automated tests cover their business rules; this exploration found presentation issues that those tests did not check. The 320 px navigation and matching booking dates were verified again after the changes.
+
+## Booking details across customer accounts
+
+**Question:** Can one signed-in customer see another customer's booking through its direct URL, and does the page reveal whether the booking exists?
+
+**Method:** An AI assistant used Playwright MCP with two isolated browser contexts and a dedicated local database. Customer A created a booking and opened its detail page. Customer B opened A's booking URL, then a URL with a nonexistent booking ID. The assistant compared the page content and booking API responses, checked B's My Bookings list, and revisited A's booking.
+
+| Check | Observed result |
+| --- | --- |
+| Owner's booking | A saw the appointment date, time zone, and Booked status. `GET /api/bookings/{id}` returned `200` for A's booking ID. |
+| Other customer's direct URL | B saw `Booking not found.` with a link back to My Bookings. No appointment date, time zone, or status from A's booking appeared. `GET /api/bookings/{id}` returned `404` with `{"error":"Booking not found."}` for the same ID. |
+| Nonexistent booking URL | B saw the same `Booking not found.` page. The API returned the same `404` status and error body as it did for A's booking. |
+| B's booking list | My Bookings showed `You have no bookings yet.` The API returned `200` with an empty bookings array. |
+| Owner after B's requests | A could still open the booking. The API returned `200`, and the page still showed Booked status. |
+
+Opening a booking URL loads the app page; the booking details arrive in a separate API request. The `404` API response and the page's generic message are separate evidence that B could not view A's booking. [TC-10-01](test-cases.md#tc-10-01-another-customer-cannot-view-booking-details) checks the ownership rule through the API, while this exploration checks how the direct URL appears to a customer. No additional UI test was added because the existing API test enforces the rule and the UI exploration found no divergent behavior.
