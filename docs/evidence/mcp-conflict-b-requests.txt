@@ -1,0 +1,4 @@
+34. [POST] http://127.0.0.1:5175/api/bookings => [409] Conflict
+36. [POST] http://127.0.0.1:5175/api/bookings => [201] Created
+
+Note: 26 static requests not shown, run with "static" option to see them.

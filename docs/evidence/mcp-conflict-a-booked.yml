@@ -1,0 +1,58 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - link "Appointment Booking" [ref=e5] [cursor=pointer]:
+      - /url: /
+    - navigation "Main navigation" [ref=e6]:
+      - link "Appointments" [ref=e7] [cursor=pointer]:
+        - /url: /
+      - link "My Bookings" [ref=e97] [cursor=pointer]:
+        - /url: /bookings
+      - link "Account" [ref=e98] [cursor=pointer]:
+        - /url: /account
+  - main [ref=e9]:
+    - generic [ref=e99]:
+      - heading "Find a time that works for you" [level=1] [ref=e100]
+      - paragraph [ref=e101]: Choose a date to see available appointments. Times are shown in the provider's time zone.
+    - region "Appointment times" [ref=e102]:
+      - generic [ref=e103]:
+        - generic [ref=e104]:
+          - heading "Appointment times" [level=2] [ref=e105]
+          - paragraph [ref=e106]: Select a date to view its slots.
+        - generic [ref=e143]: "Time zone: UTC"
+      - generic [ref=e108]:
+        - generic [ref=e109]: Date
+        - textbox "Date" [ref=e110]: 2026-12-05
+      - status [ref=e144]:
+        - text: Appointment booked for Dec 5, 2026, 9:00 AM UTC.
+        - link "See your bookings →" [ref=e145] [cursor=pointer]:
+          - /url: /bookings
+      - list [ref=e146]:
+        - listitem [ref=e147]:
+          - generic [ref=e148]:
+            - generic [ref=e149]: 9:00 AM
+            - generic [ref=e150]: Booked
+        - listitem [ref=e151]:
+          - generic [ref=e152]:
+            - generic [ref=e153]: 10:00 AM
+            - generic [ref=e154]: Available
+          - button "Book" [ref=e155] [cursor=pointer]
+        - listitem [ref=e156]:
+          - generic [ref=e157]:
+            - generic [ref=e158]: 1:00 PM
+            - generic [ref=e159]: Available
+          - button "Book" [ref=e160] [cursor=pointer]
+        - listitem [ref=e161]:
+          - generic [ref=e162]:
+            - generic [ref=e163]: 2:00 PM
+            - generic [ref=e164]: Available
+          - button "Book" [ref=e165] [cursor=pointer]
+        - listitem [ref=e166]:
+          - generic [ref=e167]:
+            - generic [ref=e168]: 4:00 PM
+            - generic [ref=e169]: Available
+          - button "Book" [ref=e170] [cursor=pointer]
+        - listitem [ref=e171]:
+          - generic [ref=e172]:
+            - generic [ref=e173]: 5:00 PM
+            - generic [ref=e174]: Available
+          - button "Book" [ref=e175] [cursor=pointer]

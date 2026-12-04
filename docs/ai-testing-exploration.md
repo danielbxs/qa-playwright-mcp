@@ -2,7 +2,7 @@
 
 An AI assistant used Playwright MCP to operate the app, inspect page content, and compare what the browser showed with API responses. These notes record the question, the observed behavior, and what changed afterward. A passing page view alone is not treated as proof that the API returned the expected status.
 
-The repository also includes a fresh [MCP recheck of sign-out](#saved-mcp-evidence) with raw browser snapshots and a `401` response. It was captured after the original exploration and test, so it is supporting evidence rather than the source of that test.
+The repository also includes [MCP rechecks](#saved-mcp-evidence) of sign-out and booking conflict recovery with saved browser and network evidence. They were captured after the original explorations and tests, so they support those findings rather than serving as the source of the tests.
 
 The older commits below use the original case IDs `TC-06-02` and `TC-08-02`. The current IDs are `TC-AI-01` and `TC-AI-02`; only their labels changed in this documentation update.
 
@@ -80,4 +80,8 @@ Opening a booking URL loads the app page; the booking details arrive in a separa
 
 ## Saved MCP evidence
 
-Codex used Playwright MCP to repeat the sign-out check with a separate database. The saved [before](evidence/mcp-before-signout.yml) and [after Back](evidence/mcp-after-signout-back.yml) snapshots show the booking disappear behind the sign-in requirement. A [screenshot](evidence/mcp-after-signout-back.png) shows the page, and an explicit bookings request returned [401 with its JSON error](evidence/mcp-after-signout-api.json). The Git commits cited above show which earlier findings became tests or UI fixes. This recheck was captured after TC-AI-01 was written.
+**Sign-out:** Codex used Playwright MCP with a separate database. The [before](evidence/mcp-before-signout.yml) and [after Back](evidence/mcp-after-signout-back.yml) snapshots show the booking disappear behind the sign-in requirement. A [screenshot](evidence/mcp-after-signout-back.png) shows the page, and an explicit bookings request returned [401 with its JSON error](evidence/mcp-after-signout-api.json). This recheck was captured after TC-AI-01 was written.
+
+**Booking conflict:** In another isolated database, [A's page showed the booked 9:00 slot](evidence/mcp-conflict-a-booked.yml) while [B's still-open page offered Book for 9:00](evidence/mcp-conflict-b-stale.yml). B's [rejected view](evidence/mcp-conflict-b-rejected.yml) and [screenshot](evidence/mcp-conflict-b-rejected.png) show the conflict message. The [response body](evidence/mcp-conflict-b-error.json) and [request list](evidence/mcp-conflict-b-requests.txt) record the `409` conflict followed by a `201` booking for another slot. The [recovered view](evidence/mcp-conflict-b-recovered.yml) and [booking response](evidence/mcp-conflict-b-recovery.json) show B booked 10:00. This recheck was captured after TC-AI-02 was written.
+
+The Git commits cited above show which earlier findings became tests or UI fixes.
