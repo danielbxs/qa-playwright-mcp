@@ -387,6 +387,43 @@ Each case lists its setup, steps, expected outcome, and observed result. Tests u
 **Expected result:** Cancellation at exactly 24 hours and one millisecond later returns `409`; booking and slot stay unchanged.
 
 **Actual result:** Both requests returned `409` with the notice error. After each, the booking stayed active and the slot unavailable. See [bookings.spec.ts](../api/tests/bookings.spec.ts).
+
+## TC-14-01: Uncancelled past booking displays Past
+
+- **Requirement:** AC-14, uncancelled booking scenario
+- **Type:** UI
+- **Preconditions:** A signed-in test account owns an active booking created for a future slot. The isolated test database can move that slot's start time into the past.
+
+**Steps to reproduce:**
+
+1. In a separate API request context, register and sign in a new account. Create a future slot and book it. Verify that `POST /bookings` returns `201`. Save the account credentials, booking ID, and slot ID.
+2. Move the booked slot's start time into the past in the isolated test database. Request `GET /bookings/{id}` as the owner. Verify status `200`, the updated start time, `active` booking status, and `canCancel: false`.
+3. Sign in through the browser using the saved credentials and open My Bookings at `/bookings`.
+4. Locate the card by booking ID. Verify that it shows the past appointment date and time and the label Past. Verify that the card has no Cancel booking button or 24-hour cancellation notice.
+5. Open the booking's detail link. Verify that the Booking details page shows the same appointment date and time and Past status, without the 24-hour cancellation notice.
+
+**Expected result:** The past booking displays Past on both pages, offers no cancellation action or cutoff notice, and retains its `active` status in the API.
+
+**Actual result:** The API kept `active` status and returned `canCancel: false`. My Bookings and Booking details showed Past with the updated date and time, without a cancel action or cutoff notice. See [past-bookings.spec.ts](../api/tests/ui/past-bookings.spec.ts).
+
+## TC-14-02: Cancelled past booking remains Cancelled
+
+- **Requirement:** AC-14, cancelled booking scenario
+- **Type:** UI
+- **Preconditions:** A signed-in test account owns a cancelled booking. The isolated test database can move its slot's start time into the past.
+
+**Steps to reproduce:**
+
+1. In a separate API request context, register and sign in a new account. Create a future slot and book it. Verify that `POST /bookings` returns `201`. Save the account credentials, booking ID, and slot ID.
+2. Cancel the booking while its start time is still more than 24 hours away. Verify that `POST /bookings/{id}/cancel` returns `200` with `cancelled` status.
+3. Move the slot's start time into the past in the isolated test database. Request `GET /bookings/{id}` as the owner. Verify status `200`, the updated start time, and `cancelled` booking status.
+4. Sign in through the browser using the saved credentials and open My Bookings at `/bookings`. Locate the card by booking ID. Verify that it shows the past appointment date and time and the label Cancelled, not Past.
+5. Verify that the card has no Cancel booking button or 24-hour cancellation notice. Open its detail link and verify that the Booking details page also shows Cancelled without the cutoff notice.
+
+**Expected result:** A cancelled booking remains labelled Cancelled on both pages after its start time passes.
+
+**Actual result:** Cancellation returned `200` before the slot was moved. The API kept `cancelled` status, and both pages showed Cancelled after the slot time moved into the past, without a cancel action or cutoff notice. See [past-bookings.spec.ts](../api/tests/ui/past-bookings.spec.ts).
+
 ## TC-API-01: Signed-out customer cannot list bookings
 
 - **Requirement:** API contract for `GET /bookings`

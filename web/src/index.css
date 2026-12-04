@@ -20,6 +20,8 @@
   --success-soft: oklch(44% 0.09 160 / 0.22);
   --danger: oklch(78% 0.14 25);
   --danger-soft: oklch(45% 0.12 25 / 0.24);
+  --warning: oklch(84% 0.14 80);
+  --warning-soft: oklch(42% 0.1 80 / 0.28);
 }
 
 * {

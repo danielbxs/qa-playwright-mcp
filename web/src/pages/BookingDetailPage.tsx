@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { getBooking, type BookingDetailResponse } from "../api/bookingApi";
 import { ApiError } from "../api/http";
+import { bookingDisplayStatus } from "../utils/bookingDisplay";
 import { formatAppointment } from "../utils/formatAppointment";
 
 function BookingDetailLoader({ bookingId }: { bookingId: string }) {
@@ -32,6 +33,8 @@ function BookingDetailLoader({ bookingId }: { bookingId: string }) {
     return () => controller.abort();
   }, [bookingId]);
 
+  const displayStatus = booking ? bookingDisplayStatus(booking) : null;
+
   return (
     <section className="bookings-panel booking-detail" aria-labelledby="detail-heading">
       <h1 id="detail-heading">Booking details</h1>
@@ -47,8 +50,8 @@ function BookingDetailLoader({ bookingId }: { bookingId: string }) {
           <p><strong>Booking</strong><span>#{booking.id}</span></p>
           <p><strong>Appointment</strong><span>{formatAppointment(booking.startsAtUtc, booking.timeZone)}</span></p>
           <p><strong>Time zone</strong><span>{booking.timeZone}</span></p>
-          <p><strong>Status</strong><span>{booking.status === "active" ? "Booked" : "Cancelled"}</span></p>
-          {booking.status === "active" && !booking.canCancel && (
+          <p><strong>Status</strong><span className={`booking-status ${displayStatus?.toLowerCase()}`}>{displayStatus}</span></p>
+          {booking.status === "active" && displayStatus !== "Past" && !booking.canCancel && (
             <p className="field-hint">Bookings can only be cancelled with more than 24 hours' notice.</p>
           )}
         </div>

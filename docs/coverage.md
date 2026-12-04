@@ -1,6 +1,6 @@
 # Test Coverage
 
-All 13 [acceptance criteria](requirements.md#acceptance-criteria) have automated checks. The [test cases](test-cases.md) give the steps and observed results. `TC-AI` identifies UI tests added after Playwright MCP exploration.
+All 14 [acceptance criteria](requirements.md#acceptance-criteria) have automated checks. The [test cases](test-cases.md) give the steps and observed results. `TC-AI` identifies UI tests added after Playwright MCP exploration.
 
 | Requirement | Automated checks | What they verify |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ All 13 [acceptance criteria](requirements.md#acceptance-criteria) have automated
 | AC-11: Cancel with enough notice | TC-11-01 | The page confirms cancellation, keeps its history, and makes the slot available again. |
 | AC-12: Explain blocked cancellation | TC-12-01 | The button is disabled, the reason is shown, and the booking remains active. |
 | AC-13: Enforce the cutoff | TC-13-01 | Requests at exactly 24 hours and one millisecond inside the cutoff return `409`; booking and slot stay unchanged. |
+| AC-14: Display past bookings | TC-14-01, TC-14-02 | An uncancelled past booking displays Past without cancellation controls; a cancelled past booking remains Cancelled. Both appear correctly in the list and details page. |
 
 ## Additional API contract checks
 

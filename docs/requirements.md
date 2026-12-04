@@ -19,6 +19,7 @@ This version does not include email notifications, email verification, or passwo
 - A successful booking appears in the account owner's My Bookings list. Another account cannot view or cancel it, even with its booking ID.
 - Cancellation is allowed only when the appointment start time is **more than 24 hours away**, measured using the server clock. At exactly 24 hours or less, cancellation is rejected.
 - A successful cancellation makes the slot available again. A rejected cancellation leaves the booking active and the slot unavailable.
+- Past is a display label for an uncancelled booking whose start time has arrived. It does not record that the appointment was completed. A cancelled booking continues to display Cancelled.
 
 ## Acceptance criteria
 
@@ -90,7 +91,7 @@ This version does not include email notifications, email verification, or passwo
 
 ### AC-12: Explain a blocked cancellation
 
-**Given** a signed-in customer owns an appointment starting in 24 hours or less
+**Given** a signed-in customer owns an upcoming appointment starting within the next 24 hours, including exactly 24 hours from now
 **When** they view it in My Bookings
 **Then** the cancel control is disabled and the page explains the cutoff.
 
@@ -99,3 +100,17 @@ This version does not include email notifications, email verification, or passwo
 **Given** a signed-in customer owns an active appointment starting in 24 hours or less
 **When** their cancellation request reaches the API
 **Then** the request is rejected, the booking remains active, and the slot remains unavailable.
+
+### AC-14: Display past bookings
+
+**Scenario: Uncancelled booking**
+
+**Given** a signed-in customer owns an uncancelled booking whose start time has arrived or passed
+**When** they open My Bookings or the booking details page
+**Then** the booking displays Past. My Bookings offers no cancel action, and neither page shows the 24-hour cancellation notice.
+
+**Scenario: Cancelled booking**
+
+**Given** a signed-in customer owns a cancelled booking whose start time has arrived or passed
+**When** they open My Bookings or the booking details page
+**Then** the booking continues to display Cancelled.

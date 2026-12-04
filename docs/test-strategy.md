@@ -18,4 +18,4 @@ The competing-booking test starts both requests before waiting for either respon
 
 ## Results and coverage
 
-The [coverage table](coverage.md) maps all 13 acceptance criteria and the additional API checks to their automated tests. [Test cases](test-cases.md) record steps and observed results. The GitHub Actions [CI workflow](../.github/workflows/ci.yml) runs API types, UI lint and build, and both Playwright test suites on pushes and pull requests. The [README](../README.md#run-the-tests) has local commands.
+The [coverage table](coverage.md) maps all 14 acceptance criteria and the additional API checks to their automated tests. [Test cases](test-cases.md) record steps and observed results. The GitHub Actions [CI workflow](../.github/workflows/ci.yml) runs API types, UI lint and build, and both Playwright test suites on pushes and pull requests. The [README](../README.md#run-the-tests) has local commands.

@@ -71,6 +71,34 @@ export function createPastSlot(): Slot {
   }
 }
 
+export function moveSlotToPast(slot: Slot): Slot {
+  const db = new DatabaseSync(new URL("../../data/playwright.sqlite", import.meta.url), {
+    timeout: 5000,
+  });
+
+  try {
+    const hourMs = 60 * 60 * 1000;
+    const currentHourMs = Math.floor(Date.now() / hourMs) * hourMs;
+    const findStartTime = db.prepare("SELECT id FROM slots WHERE starts_at_utc = ?");
+    const updateSlot = db.prepare("UPDATE slots SET starts_at_utc = ? WHERE id = ?");
+
+    for (let hoursBack = 1; hoursBack <= 100; hoursBack++) {
+      const startsAtUtc = new Date(currentHourMs - hoursBack * hourMs).toISOString();
+      if (findStartTime.get(startsAtUtc) !== undefined) continue;
+
+      const result = updateSlot.run(startsAtUtc, slot.id);
+      if (Number(result.changes) !== 1) {
+        throw new Error(`Could not find test slot ${slot.id} to move into the past.`);
+      }
+      return { id: slot.id, startsAtUtc };
+    }
+
+    throw new Error("Could not find a unique past time for the test slot.");
+  } finally {
+    db.close();
+  }
+}
+
 export function countBookingsForSlot(slotId: number): number {
   const db = new DatabaseSync(new URL("../../data/playwright.sqlite", import.meta.url), {
     timeout: 5000,

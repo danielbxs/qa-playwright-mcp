@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import type { BookingDetails } from "../api/bookingApi";
+import { bookingDisplayStatus } from "../utils/bookingDisplay";
 import { formatAppointment } from "../utils/formatAppointment";
 
 type Props = {
@@ -22,6 +23,8 @@ export function BookingCard({
   onKeep,
 }: Props) {
   const appointment = formatAppointment(booking.startsAtUtc, timeZone);
+  const displayStatus = bookingDisplayStatus(booking);
+  const isPast = displayStatus === "Past";
 
   return (
     <li className="my-booking-card" data-testid={`booking-${booking.id}`}>
@@ -31,10 +34,10 @@ export function BookingCard({
         </strong>
         <span className="booking-appointment">{appointment}</span>
       </div>
-      <span className={`booking-status ${booking.status}`}>
-        {booking.status === "active" ? "Booked" : "Cancelled"}
+      <span className={`booking-status ${displayStatus.toLowerCase()}`}>
+        {displayStatus}
       </span>
-      {booking.status === "active" && (
+      {booking.status === "active" && !isPast && (
         <div className="cancel-action">
           {confirming ? (
             <div

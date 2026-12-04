@@ -6,7 +6,7 @@ A Playwright test suite for an appointment booking app, with emphasis on require
 
 | Start here                                                | What it shows                                                                                        |
 | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| [Requirements](docs/requirements.md)                      | App rules and 13 acceptance criteria.                                                                |
+| [Requirements](docs/requirements.md)                      | App rules and 14 acceptance criteria.                                                                |
 | [Risks](docs/risks.md)                                    | Why double booking, ownership, and the cancellation cutoff received priority.                        |
 | [Test strategy](docs/test-strategy.md)                    | Why each rule is checked through the API, UI, or both.                                               |
 | [Coverage](docs/coverage.md)                              | Each acceptance criterion mapped to its automated checks.                                            |
