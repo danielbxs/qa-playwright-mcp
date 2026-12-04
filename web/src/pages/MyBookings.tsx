@@ -69,7 +69,7 @@ export function MyBookings() {
       aria-labelledby="bookings-heading"
     >
       <div className="panel-heading">
-        <h2 id="bookings-heading">My Bookings</h2>
+        <h1 id="bookings-heading">My Bookings</h1>
         {data && <span className="timezone-label">Time zone: {data.timeZone}</span>}
       </div>
       {notice && (

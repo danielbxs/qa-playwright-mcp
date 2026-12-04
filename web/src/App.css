@@ -58,11 +58,6 @@
   place-items: center;
 }
 
-.intro {
-  margin-bottom: 2.4rem;
-  max-width: 740px;
-}
-
 h1 {
   color: var(--text);
   font-size: clamp(2rem, 5vw, 3.5rem);
@@ -99,8 +94,8 @@ h1 {
   justify-content: space-between;
 }
 
-.panel-heading h2,
-.bookings-panel h2 {
+.panel-heading h1,
+.panel-heading h2 {
   color: var(--text);
   font-size: 1.65rem;
   letter-spacing: -0.02em;

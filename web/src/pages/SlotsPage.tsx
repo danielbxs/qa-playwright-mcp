@@ -90,18 +90,10 @@ export function SlotsPage({ account, onSessionExpired }: Props) {
 
   return (
     <>
-        <div className="intro">
-          <h1>Find a time that works for you</h1>
-          <p className="intro-copy">
-            Choose a date to see available appointments. Times are shown in the
-            provider's time zone.
-          </p>
-        </div>
-
         <section className="booking-panel" aria-labelledby="slots-heading">
           <div className="panel-heading">
             <div>
-              <h2 id="slots-heading">Appointment times</h2>
+              <h1 id="slots-heading">Appointment times</h1>
               <p>Select a date to view its slots.</p>
             </div>
             {data && <span className="timezone-label">Time zone: {data.timeZone}</span>}
